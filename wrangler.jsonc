@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Tên Worker = phần đầu địa chỉ: https://sale.<tài-khoản>.workers.dev
+  // (12/12/2026 chuyển từ radar-san-deal.toandn622 sang tài khoản mới: sale.toandn62.workers.dev)
+  "name": "sale",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+
+  // Trang tĩnh: public/index.html, ảnh, dữ liệu mẫu. Request không khớp file tĩnh nào
+  // (vd. /api/*) sẽ chạy vào Worker.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+
+  // Job tổng hợp: 23:00 UTC = 06:00 sáng giờ Việt Nam, mỗi ngày.
+  // Lịch chạy tự động đang TẮT (12/12/2026): chưa có Shopee Open API nên 2 job không làm được gì.
+  // Khi được duyệt API: đặt SHOPEE_APP_ID / SHOPEE_SECRET rồi bật lại
+  //   "crons": ["0 23 * * *", "30 * * * *"]   (06:00 VN tổng hợp · phút 30 mỗi giờ tìm ảnh)
+  // Để [] (không bỏ hẳn khóa này) thì lần deploy mới xóa lịch cũ trên Cloudflare.
+  "triggers": { "crons": [] },
+
+  // KV lưu catalog, link tự sinh, chỉnh tay. Wrangler tự tạo namespace khi deploy lần đầu
+  // nếu chưa có "id"; hoặc tạo tay: npx wrangler kv namespace create DATA → dán id vào đây.
+  "kv_namespaces": [{ "binding": "DATA" }],
+
+  "vars": {
+    // Số sản phẩm tối đa trên trang (sản phẩm thêm tay luôn được giữ).
+    "CATALOG_SIZE": "60",
+    // Số sản phẩm lấy cho mỗi từ khóa Shopee.
+    "PER_QUERY": "10",
+    // Số link affiliate tự sinh tối đa mỗi lần chạy (giới hạn 50 request/lần của gói Free).
+    "MAX_SHORTLINKS_PER_RUN": "10",
+    "MAX_IMAGES_PER_RUN": "40",
+    // Sub ID gắn vào link tự sinh để theo dõi trên trang báo cáo Shopee Affiliate (chữ/số, cách nhau dấu phẩy).
+    "SHOPEE_SUB_ID": "radarsandeal"
+    // Tùy chọn: "SHOPEE_QUERIES": "[{\"cat\":\"Làm đẹp\",\"keyword\":\"son môi\"}]"
+  },
+  // Bí mật — đặt bằng: npx wrangler secret put <TÊN>   (chạy local: file .dev.vars)
+  //   SHOPEE_APP_ID, SHOPEE_SECRET   key Shopee Affiliate Open API
+  //   ADMIN_TOKEN                    mã quản trị để lưu link/sản phẩm từ trang web
+
+  "observability": { "enabled": true }
+}

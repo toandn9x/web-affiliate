@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Quản trị — Radar Săn Deal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a1713; --ink2:#3d3831; --muted:#71695d; --faint:#a39a8c;
+  --line:#e5e0d6; --bg:#f6f4ef; --card:#fff; --tint:#f1ede4;
+  --accent:#c23a17; --accent-dark:#a02f11; --accent-soft:#fbeee8; --ok:#1e7a4c; --ok-soft:#e8f4ee;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.head{display:flex;align-items:center;gap:16px;min-height:62px}
+.logo{font-weight:800;font-size:1.05rem;letter-spacing:-.02em;text-decoration:none}
+.logo i{font-style:normal;color:var(--accent)}
+.logo span{font-weight:500;color:var(--muted);font-size:.9rem;margin-left:6px}
+.head .sp{flex:1}
+.head a.view{font-size:.9rem;color:var(--muted)}
+
+main{padding:28px 0 64px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:0 0 18px}
+.card h2{margin:0 0 4px;font-size:1.12rem;font-weight:700}
+.card .desc{margin:0 0 14px;color:var(--muted);font-size:.9rem;max-width:70em}
+.card .desc code{background:var(--tint);border-radius:6px;padding:1px 6px;font-size:.85em;color:var(--ink2)}
+
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:42px;font-size:.9rem;white-space:nowrap}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.ghost{background:#fff;border:1px solid var(--line);font-weight:600}
+.btn.ghost:hover{border-color:var(--faint)}
+.btn.small{padding:7px 12px;min-height:36px;font-size:.85rem}
+.btn.danger{background:#fff;border:1px solid var(--accent);color:var(--accent)}
+.btn.danger:hover{background:var(--accent-soft)}
+.btn.danger.solid{background:var(--accent);color:#fff}
+.btn.danger.solid:hover{background:var(--accent-dark)}
+.btn[disabled]{opacity:.55;cursor:progress}
+input[type=text],input[type=url],input[type=number],input[type=password],input[type=search],select,textarea{
+  border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px;min-height:42px;width:100%}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;resize:vertical}
+label.f,span.f{display:block;font-size:.82rem;font-weight:600;color:var(--ink2);margin-bottom:5px}
+
+.msg{margin:12px 0 0;font-size:.9rem;min-height:1.4em}
+.msg.ok{color:var(--ok)}
+.msg.err{color:var(--accent)}
+.msg ul{margin:6px 0 0;padding-left:20px}
+
+/* Đăng nhập */
+.login{max-width:440px;margin:60px auto}
+.login .row{display:flex;gap:10px;margin-top:6px}
+.login .remember{display:flex;gap:8px;align-items:center;font-size:.86rem;color:var(--muted);margin-top:10px}
+
+/* Tổng quan */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 14px}
+.stat{background:var(--tint);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:.82rem;color:var(--muted)}
+.homesec{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#f6f4ef;font-size:.88rem;line-height:1.6}
+.homesec .hint{color:var(--muted);font-size:.84rem}
+.runline{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.runline .info{flex:1;min-width:260px;font-size:.88rem;color:var(--muted)}
+.runline .info b{color:var(--ink)}
+.err{color:var(--accent)}
+.okc{color:var(--ok)}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* Nhập hàng loạt */
+.bulk-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:10px}
+.bulk-row > div{min-width:200px}
+.bulk-row .grow{flex:1}
+.result{margin-top:12px;background:var(--ok-soft);border-radius:10px;padding:12px 14px;font-size:.88rem}
+.result.warn{background:var(--accent-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:.8rem}
+
+/* Lấy ảnh hàng loạt */
+.ways{display:grid;grid-template-columns:1fr;gap:14px}
+.way{background:var(--tint);border-radius:12px;padding:14px 16px;font-size:.9rem}
+.way h3{margin:0 0 6px;font-size:.95rem}
+.way p{margin:6px 0}
+.way ol{margin:8px 0;padding-left:20px}
+.way li{margin:3px 0}
+.small{font-size:.84rem;color:var(--muted)}
+.small b{color:var(--ink2)}
+.steps{margin:8px 0 10px;padding-left:22px}
+.steps li{margin:4px 0}
+kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;
+  background:#fff;font-family:inherit;font-size:.82rem;font-weight:600;line-height:1.4;text-align:center}
+.pastebox{width:100%;min-height:64px;border:2px dashed var(--accent);border-radius:12px;padding:14px;background:#fff;
+  font-family:inherit;font-size:.95rem;font-weight:600;resize:vertical;text-align:center}
+.pastebox:focus{outline:none;border-style:solid;background:var(--accent-soft, #fbeee8)}
+.imgprog{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 8px;font-size:.88rem;color:var(--ink2)}
+.imgprog .bar{flex:0 0 120px;height:8px;border-radius:99px;background:#fff;border:1px solid var(--line);overflow:hidden}
+.imgprog .bar i{display:block;height:100%;background:var(--ok)}
+.imgprog a{color:var(--accent)}
+.pastebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px;font-size:.9rem}
+.pastebar .btn{min-height:38px;padding:8px 14px}
+.diag{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem;user-select:all;overflow-wrap:anywhere}
+.incoming{border:2px solid var(--accent);border-radius:12px;padding:14px 16px;margin:0 0 14px;background:#fff}
+.incoming h3{margin:0 0 4px;font-size:1rem}
+.incoming .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.incoming label{display:flex;gap:8px;align-items:center;font-size:.88rem;margin-top:8px}
+.incgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px;max-height:420px;overflow:auto}
+.inc{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:.78rem;line-height:1.35}
+.inc img{width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--tint);border-radius:6px;display:block;margin-bottom:6px}
+.inc .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+.inc.has{opacity:.6}
+.misses{margin-top:10px}
+.misses summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
+
+/* Thêm sản phẩm */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid3 .span2{grid-column:span 2}
+.grid3 .span3{grid-column:1/-1}
+@media(max-width:720px){.grid3{grid-template-columns:1fr}.grid3 .span2{grid-column:auto}}
+
+/* Danh sách */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.toolbar input[type=search]{flex:1;min-width:200px}
+.toolbar select{width:auto;min-width:180px}
+.count{font-size:.86rem;color:var(--muted);margin:6px 0 4px}
+.selbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;
+  background:var(--tint);border-radius:10px;padding:8px 12px;margin:6px 0 8px;font-size:.88rem;
+  position:sticky;top:70px;z-index:5;box-shadow:0 0 0 6px #fff} /* luôn thấy nút Xóa khi cuộn danh sách dài */
+.selbar label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.selbar .btns{display:flex;gap:8px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;margin:0}
+.row{display:grid;grid-template-columns:20px 52px minmax(0,1.3fr) 170px minmax(0,1.4fr) auto;gap:12px;align-items:center;
+  padding:12px 0;border-top:1px solid var(--line)}
+.row.sel{background:var(--accent-soft);border-radius:8px}
+.row .imgbtn{width:52px;height:52px;border:1px dashed transparent;border-radius:8px;padding:0;background:var(--tint);
+  cursor:pointer;overflow:hidden;display:block}
+.row .imgbtn:hover{border-color:var(--accent)}
+.row .thumb{width:100%;height:100%;object-fit:cover;display:block}
+.row .thumb.ph{display:grid;place-items:center;font-size:.62rem;font-weight:600;color:var(--accent);text-align:center;
+  line-height:1.2;padding:2px}
+.imgedit{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--tint);
+  border-radius:10px;padding:10px 12px;margin:0 0 4px}
+.imgedit input{flex:1;min-width:220px;min-height:36px;padding:6px 10px;font-size:.84rem}
+.imgedit .prev{width:44px;height:44px;border-radius:6px;object-fit:cover;background:#fff}
+.imgedit .hint{flex-basis:100%;font-size:.8rem;color:var(--muted)}
+.imgdrop{flex-basis:100%;border:2px dashed var(--accent);border-radius:10px;background:#fff;padding:10px 12px;
+  font-size:.86rem;font-weight:600;color:var(--ink2);text-align:center}
+.imgdrop.over{background:var(--accent-soft);border-style:solid}
+.imgdrop .pick{color:var(--accent);text-decoration:underline;cursor:pointer}
+.imgstatus{display:block;font-weight:500;font-size:.8rem;color:var(--muted);margin-top:2px}
+.imgstatus:empty{display:none}
+.imgstatus.err{color:var(--accent)}
+.imgedit .hint a{color:var(--accent);font-weight:600}
+/* Ảnh ở form "Thêm 1 sản phẩm" */
+.addimg .imgdrop{cursor:pointer;outline:0;padding:14px 12px}
+.addimg .imgdrop:focus{background:var(--accent-soft);border-style:solid}
+.addimg .imgdrop:focus #fImgText::after{content:" — sẵn sàng, nhấn Ctrl + V";color:var(--accent)}
+.addprev{display:block;width:88px;height:88px;object-fit:contain;border-radius:8px;background:var(--tint);margin:0 auto 8px}
+.addprev[hidden]{display:none}
+.addimg-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.addimg-row input{flex:1;min-width:0}
+.addimg-hint{display:block;font-size:.78rem;color:var(--muted);margin-top:6px}
+.row .nm{font-weight:600;font-size:.9rem;line-height:1.35;word-break:break-word}
+.row .meta{font-size:.78rem;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;border-radius:99px;padding:0 7px;font-size:.72rem;font-weight:600;margin-left:4px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.no{background:var(--accent-soft);color:var(--accent)}
+.tag.man{background:var(--tint);color:var(--ink2)}
+.row .linkbox{display:flex;gap:6px}
+.row .linkbox input{min-height:36px;padding:6px 10px;font-size:.84rem}
+.row select{min-height:36px;padding:6px 8px;font-size:.84rem}
+.row .acts{display:flex;gap:6px}
+.row.flash{background:var(--ok-soft);border-radius:8px}
+@media(max-width:900px){
+  .row{grid-template-columns:20px 52px 1fr;gap:8px 12px}
+  .row > :nth-child(n+4){grid-column:1/-1}
+}
+.more{text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <a class="logo" href="/">Radar Săn Deal<i>.</i><span>Quản trị</span></a>
+    <span class="sp"></span>
+    <a class="view" href="/" target="_blank" rel="noopener">Xem trang ↗</a>
+    <button class="btn ghost small" id="logoutBtn" type="button" hidden>Đăng xuất</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Đăng nhập -->
+  <section class="card login" id="loginCard" hidden>
+    <h2>Đăng nhập quản trị</h2>
+    <p class="desc">Nhập mã quản trị (<code>ADMIN_TOKEN</code> đặt trên Worker).</p>
+    <form id="loginForm">
+      <label class="f" for="tokenInput">Mã quản trị</label>
+      <div class="row" style="display:flex;border:0;padding:0">
+        <input id="tokenInput" type="password" autocomplete="current-password" required>
+        <button class="btn primary" type="submit">Đăng nhập</button>
+      </div>
+      <label class="remember"><input type="checkbox" id="rememberChk"> Ghi nhớ trên máy này</label>
+    </form>
+    <p class="msg err" id="loginMsg" role="status"></p>
+  </section>
+
+  <div id="app" hidden>
+
+    <!-- Tổng quan -->
+    <section class="card">
+      <h2>Tổng quan</h2>
+      <div class="stats">
+        <div class="stat"><b class="num" id="stTotal">—</b><span>sản phẩm trên trang</span></div>
+        <div class="stat"><b class="num" id="stLinked">—</b><span>đã có link affiliate</span></div>
+        <div class="stat"><b class="num" id="stNoLink">—</b><span>chưa có link</span></div>
+        <div class="stat"><b class="num" id="stManual">—</b><span>sản phẩm nhập tay</span></div>
+      </div>
+      <p class="homesec" id="homeSections"></p>
+      <div class="runline">
+        <div class="info" id="runInfo">Đang tải…</div>
+        <button class="btn primary" id="runBtn" type="button">Chạy tổng hợp ngay</button>
+      </div>
+    </section>
+
+    <!-- Nhập hàng loạt -->
+    <section class="card" id="bulk">
+      <h2>Nhập hàng loạt</h2>
+      <p class="desc">Chọn file CSV tải về từ <b>Lấy link hàng loạt</b> của Shopee Affiliate, hoặc dán danh sách — mỗi dòng một sản phẩm: <code>Tên sản phẩm | giá | link</code>. Danh mục được <b>tự nhận theo tên sản phẩm</b> (hoặc theo cột danh mục trong file). Nhập lại cùng sản phẩm sẽ cập nhật, không bị trùng.</p>
+      <textarea id="bulkText" rows="6" aria-label="Danh sách sản phẩm" placeholder="Kem chống nắng Bioré 50ml | 119.000đ | https://s.shopee.vn/xxxx&#10;Áo thun Coolmate | 99000 | https://s.shopee.vn/yyyy&#10;Bộ đồ ngủ lụa | 169000 | https://vt.tiktok.com/zzzz/"></textarea>
+      <div class="bulk-row">
+        <div class="grow"><label class="f" for="bulkFile">Hoặc chọn file CSV</label><input type="file" id="bulkFile" accept=".csv,.tsv,.txt,text/csv,text/plain"></div>
+        <div><label class="f" for="bulkCat">Danh mục</label><select id="bulkCat"></select></div>
+        <button class="btn primary" id="bulkBtn" type="button">Nhập</button>
+      </div>
+      <div id="bulkResult" role="status"></div>
+    </section>
+
+    <!-- Lấy ảnh hàng loạt -->
+    <section class="card" id="imagesCard">
+      <h2>Lấy ảnh hàng loạt từ Shopee</h2>
+      <p class="desc">File CSV của Shopee không có cột ảnh. Lấy ảnh cả trang một lúc bằng copy – dán, không phải gắn tay từng sản phẩm:</p>
+      <div id="incoming" hidden></div>
+      <p class="msg" id="imgMsg" role="status"></p>
+      <div class="ways">
+        <div class="way">
+          <h3>Copy trang Shopee rồi dán vào đây</h3>
+          <p class="imgprog" id="imgProgress"></p>
+          <ol class="steps">
+            <li>Mở trang Shopee đang hiện sản phẩm của bạn: danh sách <b>Product Offer</b> trên affiliate.shopee.vn, trang tìm kiếm hoặc trang shop. <b>Cuộn xuống cuối trang</b> cho ảnh hiện hết.</li>
+            <li>Bấm <kbd>Ctrl</kbd> + <kbd>A</kbd> (chọn hết trang), rồi <kbd>Ctrl</kbd> + <kbd>C</kbd> (copy).</li>
+            <li>Quay lại trang này, bấm <kbd>Ctrl</kbd> + <kbd>V</kbd> (dán) — không cần bấm vào ô.</li>
+            <li>Còn trang khác (trang 2, 3… hoặc tab khác)? Làm lại bước 2–3 — ảnh được <b>cộng dồn</b>. Dán đủ rồi bấm <b>Gắn … ảnh</b> một lần.</li>
+          </ol>
+          <textarea id="pasteBox" class="pastebox" rows="2" placeholder="Nhấn Ctrl + V để dán trang Shopee" aria-label="Dán nội dung trang Shopee"></textarea>
+          <p class="msg" id="pasteMsg" role="status"></p>
+          <div class="pastebar" id="pasteBar" hidden></div>
+          <p class="small diag" id="pasteStats" hidden></p>
+          <p class="small">Trang tự khớp ảnh với sản phẩm (theo mã, hoặc theo tên) và cho xem trước — bấm <b>Gắn ảnh</b> là xong. Ảnh đã gom được giữ lại cả khi tải lại trang này, tới khi bấm Gắn hoặc Xóa. Chỉ đọc ảnh, tên, mã trong nội dung bạn dán; không truy cập Shopee.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thêm 1 sản phẩm -->
+    <section class="card">
+      <h2>Thêm 1 sản phẩm</h2>
+      <p class="desc">Dán link affiliate (s.shopee.vn, TikTok Shop…) hoặc link sản phẩm shopee.vn — khi có key Shopee API, link thường sẽ được tự đổi sang link affiliate.</p>
+      <form class="grid3" id="addForm">
+        <div class="span2"><label class="f" for="fName">Tên sản phẩm *</label><input id="fName" type="text" required></div>
+        <div><label class="f" for="fBrand">Thương hiệu / shop</label><input id="fBrand" type="text"></div>
+        <div><label class="f" for="fPlatform">Sàn</label><select id="fPlatform"><option value="shopee">Shopee</option><option value="tiktok">TikTok Shop</option></select></div>
+        <div><label class="f" for="fCat">Danh mục</label><select id="fCat"></select></div>
+        <div><label class="f" for="fPrice">Giá (đ)</label><input id="fPrice" type="number" min="0" step="1"></div>
+        <div><label class="f" for="fSold">Đã bán</label><input id="fSold" type="number" min="0"></div>
+        <div class="span2"><label class="f" for="fLink">Link *</label><input id="fLink" type="url" required placeholder="https://s.shopee.vn/…"></div>
+        <div class="span3 addimg">
+          <span class="f">Ảnh sản phẩm (nếu có)</span>
+          <div class="imgdrop" id="fImgDrop" tabindex="0" aria-describedby="fImgText">
+            <img id="fImgPrev" class="addprev" alt="Ảnh sản phẩm sẽ thêm" referrerpolicy="no-referrer" hidden>
+            <span id="fImgText">📋 Bấm vào ô này rồi nhấn <kbd>Ctrl</kbd> + <kbd>V</kbd> để dán ảnh · kéo thả ảnh vào đây · <label class="pick">chọn ảnh từ máy<input type="file" id="fImgFile" accept="image/*" hidden></label></span>
+            <span class="imgstatus" id="fImgStatus" role="status"></span>
+          </div>
+          <div class="addimg-row">
+            <input id="fImg" type="url" placeholder="hoặc dán link ảnh https://…" aria-label="Link ảnh sản phẩm">
+            <button class="btn ghost small" type="button" id="fImgClear" hidden>Bỏ ảnh</button>
+          </div>
+          <span class="addimg-hint">Trên trang Shopee: chuột phải vào ảnh → <b>Sao chép hình ảnh</b> → quay lại bấm vào ô trên rồi Ctrl + V. Ảnh chụp màn hình cũng dán được (tự thu nhỏ rồi tải lên).</span>
+        </div>
+        <div class="span3"><button class="btn primary" type="submit">Thêm sản phẩm</button></div>
+      </form>
+      <p class="msg" id="addMsg" role="status"></p>
+    </section>
+
+    <!-- Danh sách -->
+    <section class="card">
+      <h2>Sản phẩm trên trang</h2>
+      <p class="desc">Sửa link hoặc danh mục từng sản phẩm. Link dán tay được ưu tiên hơn link tự động. <b>Xóa</b>: sản phẩm nhập tay bị xóa hẳn; sản phẩm lấy tự động (Shopee API) sẽ không hiện lại khi job chạy (khôi phục được). Tick nhiều ô để xóa một lần — ví dụ lọc “Sản phẩm nhập tay” rồi chọn tất cả để xóa sạch và nhập lại.</p>
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="Tìm theo tên, thương hiệu…" aria-label="Tìm sản phẩm">
+        <select id="filter" aria-label="Lọc sản phẩm"></select>
+        <button class="btn ghost small" id="unhideBtn" type="button" hidden></button>
+      </div>
+      <p class="count" id="listCount"></p>
+      <div class="selbar" id="selBar" hidden>
+        <label><input type="checkbox" id="selAll"> <span id="selAllText">Chọn tất cả</span></label>
+        <div class="btns">
+          <button class="btn ghost small" id="selClear" type="button" hidden>Bỏ chọn</button>
+          <button class="btn danger solid small" id="delSelBtn" type="button" disabled>Xóa đã chọn</button>
+        </div>
+      </div>
+      <p class="msg" id="listMsg" role="status"></p>
+      <div id="list"></div>
+      <div class="more"><button class="btn ghost" id="moreBtn" type="button" hidden>Xem thêm</button></div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+"use strict";
+var TOKEN_KEY = "rsd_admin_token";
+var PAGE = 50;
+var state = { catalog: null, status: null, shown: PAGE, sel: {} }; // sel: {id: true} các sản phẩm đang tick
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function vnd(n) { return (Math.round(+n) || 0).toLocaleString("vi-VN"); }
+function validUrl(u) { try { var x = new URL(u); return x.protocol === "http:" || x.protocol === "https:"; } catch (e) { return false; } }
+function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase(); }
+function platName(p) { return p === "tiktok" ? "TikTok Shop" : "Shopee"; }
+function imgSrc(u) { return !u ? "" : /^https?:\/\//i.test(u) ? u : "/" + u.replace(/^\/+/, ""); }
+function msg(el, text, kind) { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text; }
+function busy(btn, on) { if (btn) btn.disabled = !!on; }
+
+/* ---------- Mã quản trị ---------- */
+function getToken() {
+  try { return sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+}
+function setToken(t, remember) {
+  try {
+    sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY);
+    if (t) (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, t);
+  } catch (e) {}
+}
+function api(method, path, body) {
+  return fetch(path, {
+    method: method, cache: "no-store",
+    headers: { "authorization": "Bearer " + getToken(), "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (d) {
+      if (r.status === 401) { logout("Mã quản trị không đúng hoặc đã đổi — đăng nhập lại."); throw new Error(d.error || "Sai mã quản trị."); }
+      if (!r.ok) throw new Error(d.error || ("Lỗi máy chủ (" + r.status + ")"));
+      return d;
+    });
+  });
+}
+function logout(reason) {
+  setToken("");
+  $("app").hidden = true; $("logoutBtn").hidden = true; $("loginCard").hidden = false;
+  msg($("loginMsg"), reason || "", reason ? "err" : "");
+  $("tokenInput").focus();
+}
+$("loginForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  setToken($("tokenInput").value.trim(), $("rememberChk").checked);
+  msg($("loginMsg"), "Đang kiểm tra…");
+  boot();
+});
+$("logoutBtn").addEventListener("click", function () { logout(); });
+
+/* ---------- Tải dữ liệu ---------- */
+function loadCatalog() {
+  return fetch("/api/products", { cache: "no-store" }).then(function (r) { return r.json(); }).then(setCatalog);
+}
+function loadStatus() {
+  return api("GET", "/api/admin/status").then(function (d) { state.status = d; renderStatus(); });
+}
+function setCatalog(c) {
+  state.catalog = c;
+  var ids = {};
+  c.products.forEach(function (p) { ids[p.id] = true; });
+  Object.keys(state.sel).forEach(function (id) { if (!ids[id]) delete state.sel[id]; }); // bỏ tick sản phẩm đã mất
+  renderImgProgress();
+  var first = !state.incomingShown && state.incoming;
+  renderStats(); renderCategoryOptions(); renderList(); renderIncoming(first);
+  if (first) state.incomingShown = true;
+}
+function boot() {
+  if (!getToken()) { logout(); return; }
+  loadStatus().then(function () {
+    $("loginCard").hidden = true; $("app").hidden = false; $("logoutBtn").hidden = false;
+    $("tokenInput").value = ""; msg($("loginMsg"), "");
+    return loadCatalog();
+  }).catch(function (err) { if (!$("loginCard").hidden || $("app").hidden) msg($("loginMsg"), err.message, "err"); });
+}
+
+/* ---------- Tổng quan ---------- */
+function fmtTime(iso) {
+  if (!iso) return "—";
+  var d = new Date(iso);
+  return isNaN(d) ? "—" : d.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
+}
+function runSummary(r) {
+  if (!r) return "Job chưa chạy lần nào.";
+  var c = r.counts || {};
+  var h = "Lần tổng hợp gần nhất: <b>" + fmtTime(r.startedAt) + "</b> (" + (r.trigger === "cron" ? "tự động" : "chạy tay") + ") · nguồn <b>" +
+    (r.source === "shopee-api" ? "Shopee API" : "sản phẩm nhập tay") + "</b> · " + vnd(c.catalog) + " sản phẩm, " + vnd(c.withLink) + " có link" +
+    (c.linksGenerated ? " · tự sinh " + vnd(c.linksGenerated) + " link" : "");
+  (r.notes || []).forEach(function (n) { h += "<br>" + esc(n); });
+  (r.errors || []).slice(0, 5).forEach(function (e) { h += '<br><span class="err">' + esc(e) + "</span>"; });
+  return h;
+}
+function renderStatus() {
+  var d = state.status || {}, cfg = d.config || {};
+  $("runInfo").innerHTML =
+    (cfg.shopeeApi ? '<span class="okc">● Shopee API: đã cấu hình (' + cfg.queries + " từ khóa, chạy " + esc(cfg.schedule) + ")</span>"
+                   : '<span class="err">● Chưa có key Shopee API</span> — trang chỉ gồm sản phẩm bạn nhập bằng tay / CSV.') +
+    "<br>" + runSummary(d.lastRun);
+  var hidden = (d.overrides || {}).hidden || 0;
+  $("unhideBtn").hidden = !hidden;
+  $("unhideBtn").textContent = "Khôi phục " + hidden + " sản phẩm tự động đã xóa";
+}
+function renderStats() {
+  var ps = state.catalog.products, linked = ps.filter(function (p) { return validUrl(p.affiliateUrl); }).length;
+  $("stTotal").textContent = vnd(ps.length);
+  $("stLinked").textContent = vnd(linked);
+  $("stNoLink").textContent = vnd(ps.length - linked);
+  $("stManual").textContent = vnd(ps.filter(function (p) { return p.manual; }).length);
+  renderHomeSections();
+}
+/* Mục "Gợi ý nổi bật" trên trang chủ — server tự tính lại mỗi lần nhập file (so với các lần nhập trước, tối đa 7 ngày) */
+function renderHomeSections() {
+  var s = state.catalog.sections || {}, n = function (k) { return (s[k] || []).length; };
+  var parts = [["🔥 Tăng nhanh", n("hot")], ["🏷️ Vừa giảm giá", n("drop")], ["🆕 Mới thêm", n("fresh")], ["🏆 Bán chạy nhất", n("top")]];
+  var h = "<b>Trang chủ đang gợi ý:</b> " + parts.map(function (p) { return p[0] + " <b class=\"num\">" + p[1] + "</b>"; }).join(" · ");
+  if (!n("hot") && !n("drop")) h += '<br><span class="hint">Mục “Tăng nhanh” và “Vừa giảm giá” cần ít nhất 2 ngày nhập file: mỗi ngày nhập file mới, trang tự so với các lần trước để chọn sản phẩm.</span>';
+  $("homeSections").innerHTML = h;
+}
+$("runBtn").addEventListener("click", function () {
+  var btn = this; busy(btn, true); $("runInfo").textContent = "Đang tổng hợp… (có thể mất vài giây)";
+  api("POST", "/api/admin/run").then(function (d) {
+    if (d.catalog) setCatalog(d.catalog);
+    return loadStatus();
+  }).catch(function (err) { $("runInfo").innerHTML = '<span class="err">' + esc(err.message) + "</span>"; })
+    .then(function () { busy(btn, false); });
+});
+
+/* ---------- Danh mục ---------- */
+function allCategories() {
+  var out = [];
+  function add(c) { if (c && out.indexOf(c) === -1) out.push(c); }
+  ((state.status || {}).categories || []).forEach(add);
+  ((state.catalog || {}).meta || {}).categories && state.catalog.meta.categories.forEach(add);
+  ((state.catalog || {}).products || []).forEach(function (p) { add(p.cat); });
+  return out;
+}
+function renderCategoryOptions() {
+  var cats = allCategories();
+  var opts = '<option value="auto">Tự nhận theo tên sản phẩm</option>' + cats.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+  ["bulkCat", "fCat"].forEach(function (id) { var v = $(id).value; $(id).innerHTML = opts; if (v) $(id).value = v; });
+  var f = $("filter").value;
+  $("filter").innerHTML = '<option value="">Tất cả sản phẩm</option><option value="nolink">Chưa có link</option>' +
+    '<option value="noimg">Chưa có ảnh (bán chạy trước)</option><option value="manual">Sản phẩm nhập tay</option>' +
+    '<optgroup label="Danh mục">' + cats.map(function (c) { return '<option value="cat:' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</optgroup>";
+  if (f) $("filter").value = f;
+}
+
+/* ---------- Nhập hàng loạt ---------- */
+$("bulkFile").addEventListener("change", function () {
+  var f = this.files && this.files[0]; if (!f) return;
+  var out = $("bulkResult");
+  if (/\.xlsx?$/i.test(f.name)) { out.innerHTML = '<p class="msg err">Đây là file Excel — mở file và lưu lại dạng CSV (UTF-8) rồi chọn lại.</p>'; this.value = ""; return; }
+  if (f.size > 512 * 1024) { out.innerHTML = '<p class="msg err">File quá lớn (tối đa 512KB, khoảng 500 sản phẩm mỗi lần).</p>'; this.value = ""; return; }
+  var reader = new FileReader();
+  reader.onload = function () { $("bulkText").value = String(reader.result || ""); out.innerHTML = '<p class="msg">Đã đọc file ' + esc(f.name) + " — bấm “Nhập”.</p>"; };
+  reader.readAsText(f, "utf-8");
+});
+$("bulkBtn").addEventListener("click", function () {
+  var btn = this, text = $("bulkText").value, out = $("bulkResult");
+  if (!text.trim()) { out.innerHTML = '<p class="msg err">Dán danh sách hoặc chọn file CSV trước.</p>'; return; }
+  busy(btn, true); out.innerHTML = '<p class="msg">Đang nhập…</p>';
+  api("POST", "/api/admin/import", { text: text, cat: $("bulkCat").value }).then(function (d) {
+    setCatalog(d.catalog);
+    var c = d.categories || {}, by = c.byCat || {};
+    var h = "<b>Đã thêm " + d.added + ", cập nhật " + d.updated + " sản phẩm.</b>" + (d.generated ? " Tự đổi " + d.generated + " link affiliate." : "");
+    if (d.sections) h += '<div style="margin-top:6px">Trang chủ đã cập nhật: 🔥 Tăng nhanh ' + d.sections.hot + " · 🏷️ Vừa giảm giá " + d.sections.drop + " · 🆕 Mới thêm " + d.sections.fresh + ".</div>";
+    h += '<div class="chips">' + Object.keys(by).map(function (k) { return '<span class="chip">' + esc(k) + ": " + by[k] + "</span>"; }).join("") + "</div>";
+    var how = [];
+    if (c.auto) how.push(c.auto + " tự nhận theo tên");
+    if (c.file) how.push(c.file + " theo cột danh mục trong file");
+    if (c.chosen) how.push(c.chosen + " theo danh mục đã chọn");
+    if (how.length) h += '<div style="margin-top:6px">Phân loại: ' + how.join(" · ") + ".</div>";
+    if (c.fallback) h += '<div class="err" style="margin-top:4px">' + c.fallback + ' sản phẩm không nhận ra danh mục → xếp vào “Khác”. <a href="#" id="showOther">Xem và sửa</a>.</div>';
+    if (d.skippedCount) h += '<div style="margin-top:6px">Bỏ qua ' + d.skippedCount + " dòng:<ul>" + d.skipped.map(function (s) { return "<li>Dòng " + s.line + ": " + esc(s.reason) + "</li>"; }).join("") + "</ul></div>";
+    if (d.warning) h += '<div class="err" style="margin-top:6px">' + esc(d.warning) + "</div>";
+    out.innerHTML = '<div class="result' + (d.warning || d.skippedCount || c.fallback ? " warn" : "") + '">' + h + "</div>";
+    var so = $("showOther");
+    if (so) so.addEventListener("click", function (e) { e.preventDefault(); $("filter").value = "cat:Khác"; state.shown = PAGE; renderList(); $("filter").scrollIntoView({ behavior: "smooth", block: "center" }); });
+    $("bulkText").value = ""; $("bulkFile").value = "";
+    loadStatus();
+  }).catch(function (err) { out.innerHTML = '<p class="msg err">' + esc(err.message) + "</p>"; })
+    .then(function () { busy(btn, false); });
+});
+
+/* ---------- Lấy ảnh hàng loạt ---------- */
+/* ---------- Dán trang Shopee: Ctrl+A, Ctrl+C trên Shopee → Ctrl+V vào ô ---------- */
+// Đọc HTML trình duyệt chép kèm khi copy: ảnh + link + chữ của từng thẻ sản phẩm.
+// DOMParser tạo tài liệu "chết": không tải ảnh, không chạy script → không gọi gì tới Shopee.
+var SP_ID_RE = /(?:-i\.|\/product\/)(\d+)[.\/](\d+)/;
+// Ảnh trên máy chủ ảnh của Shopee (susercontent.com, cf.shopee.vn, shopeemobile, shopeesz…); bỏ svg (icon)
+var SHOPEE_IMG_RE = /^(?:https?:)?\/\/[^\/?#\s]*(?:susercontent\.com|shopee|shopeesz\.com)[^\/?#\s]*\/\S+/i;
+function shopeeImg(u) {
+  u = String(u || "").trim();
+  if (!SHOPEE_IMG_RE.test(u) || /\.svg(?:[?#]|$)/i.test(u)) return "";
+  return u.indexOf("//") === 0 ? "https:" + u : u;
+}
+function firstOfSrcset(ss) { return ss ? ss.split(",")[0].trim().split(/\s+/)[0] : ""; }
+// Mọi chỗ có thể chứa ảnh: <img> (cả ảnh tải chậm data-src…), <picture><source>, ảnh nền ghi trong style
+function imageNodes(doc) {
+  var out = [];
+  Array.prototype.forEach.call(doc.getElementsByTagName("img"), function (img) {
+    var w = parseInt(img.getAttribute("width"), 10), h = parseInt(img.getAttribute("height"), 10);
+    if ((w && w < 24) || (h && h < 24)) return;
+    var c = [img.getAttribute("src"), img.getAttribute("data-src"), img.getAttribute("data-original"), img.getAttribute("data-lazy-src"),
+      firstOfSrcset(img.getAttribute("srcset")), firstOfSrcset(img.getAttribute("data-srcset"))];
+    if (img.parentElement && img.parentElement.tagName === "PICTURE")
+      Array.prototype.forEach.call(img.parentElement.getElementsByTagName("source"), function (so) { c.push(firstOfSrcset(so.getAttribute("srcset"))); });
+    for (var i = 0; i < c.length; i++) { var u = shopeeImg(c[i]); if (u) { out.push({ el: img, src: u, alt: img.getAttribute("alt") || "" }); return; } }
+  });
+  Array.prototype.forEach.call(doc.querySelectorAll("[style*='url(']"), function (el) {
+    var m = /url\(\s*(['"]?)([^'")]+)\1\s*\)/i.exec(el.getAttribute("style") || "");
+    var u = m && shopeeImg(m[2]);
+    if (u) out.push({ el: el, src: u, alt: el.getAttribute("aria-label") || el.getAttribute("title") || "" });
+  });
+  return out;
+}
+// Thống kê nội dung dán — hiện ra khi không đọc được ảnh, để chẩn đoán trang Shopee thật
+function pasteStats(doc) {
+  var hosts = {}, imgs = doc.getElementsByTagName("img");
+  Array.prototype.forEach.call(imgs, function (img) {
+    var u = img.getAttribute("src") || img.getAttribute("data-src") || firstOfSrcset(img.getAttribute("srcset")) || "";
+    var m = /^(?:https?:)?\/\/([^\/?#]+)/i.exec(u); var k = m ? m[1] : (/^data:/.test(u) ? "data:" : (u ? "tương đối" : "trống"));
+    hosts[k] = (hosts[k] || 0) + 1;
+  });
+  var links = 0;
+  Array.prototype.forEach.call(doc.getElementsByTagName("a"), function (a) { if (SP_ID_RE.test(a.getAttribute("href") || "")) links++; });
+  return "img: " + imgs.length + " (" + (Object.keys(hosts).map(function (h) { return h + "×" + hosts[h]; }).join(", ") || "—") + ")" +
+    " · nền CSS: " + doc.querySelectorAll("[style*='url(']").length +
+    " · picture: " + doc.getElementsByTagName("picture").length +
+    " · canvas: " + doc.getElementsByTagName("canvas").length +
+    " · iframe: " + doc.getElementsByTagName("iframe").length +
+    " · link sản phẩm: " + links +
+    " · chữ: " + (doc.body ? doc.body.textContent.replace(/\s+/g, " ").length : 0) + " ký tự";
+}
+function collectFromHTML(html) {
+  var doc = new DOMParser().parseFromString(html, "text/html");
+  var nodes = imageNodes(doc);
+  // Ảnh lặp ở nhiều thẻ (khung khuyến mãi, huy hiệu, logo) không phải ảnh sản phẩm
+  var freq = {};
+  nodes.forEach(function (n) { var k = cleanImg(n.src); freq[k] = (freq[k] || 0) + 1; });
+  nodes = nodes.filter(function (n) { return freq[cleanImg(n.src)] <= 2; });
+  function prodImgs(el) {
+    var c = 0;
+    for (var i = 0; i < nodes.length && c < 3; i++) if (el.contains(nodes[i].el)) c++;
+    return c;
+  }
+  function textOf(el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); }
+  function idsOf(el) {
+    for (var a = el; a && a.tagName !== "BODY"; a = a.parentElement) {
+      if (a.tagName === "A" && SP_ID_RE.test(a.getAttribute("href") || "")) { var m = a.getAttribute("href").match(SP_ID_RE); return [m[1], m[2]]; }
+    }
+    var links = el.getElementsByTagName("a");
+    for (var k = 0; k < links.length; k++) { var mm = (links[k].getAttribute("href") || "").match(SP_ID_RE); if (mm) return [mm[1], mm[2]]; }
+    return null;
+  }
+  var out = [], seen = {};
+  nodes.forEach(function (n) {
+    var key = cleanImg(n.src);
+    if (seen[key]) return; seen[key] = 1;
+    var card = n.el;
+    while (card.parentElement && card.parentElement.tagName !== "BODY" && prodImgs(card.parentElement) <= 1) card = card.parentElement;
+    // Thẻ có thêm 1 ảnh phụ (ảnh đại diện shop, huy hiệu — khi dán không biết kích thước) → chưa có chữ: nới thêm, tối đa 2 ảnh
+    if (textOf(card).length < 8)
+      while (card.parentElement && card.parentElement.tagName !== "BODY" && prodImgs(card.parentElement) <= 2) card = card.parentElement;
+    var ids = idsOf(card), alt = n.alt.trim();
+    out.push({ s: n.src, shop: ids ? ids[0] : "", item: ids ? ids[1] : "", t: ((alt.length >= 8 ? alt + " " : "") + textOf(card)).slice(0, 300) });
+  });
+  return { items: out, stats: pasteStats(doc) };
+}
+function handleShopeePaste(cd) {
+  $("pasteStats").hidden = true;
+  var html = cd.getData("text/html") || "";
+  if (!html) {
+    msg($("pasteMsg"), "Nội dung dán không có ảnh. Hãy copy ngay trên trang Shopee đang mở trong trình duyệt (bấm vào chỗ trống trên trang, rồi Ctrl + A, Ctrl + C), không copy từ Word/Excel/ghi chú.", "err");
+    return;
+  }
+  var r = collectFromHTML(html);
+  if (!r.items.length) {
+    msg($("pasteMsg"), "Không thấy ảnh sản phẩm Shopee trong nội dung vừa dán. Hãy gửi dòng chi tiết bên dưới cho người hỗ trợ để chỉnh bộ đọc theo trang Shopee bạn dùng.", "err");
+    $("pasteStats").hidden = false;
+    $("pasteStats").textContent = "Chi tiết: " + r.stats;
+    return;
+  }
+  state.pasteStats = r.stats;
+  var added = addIncoming(r.items);
+  msg($("pasteMsg"), "Lần dán thứ " + state.incBatches + ": đọc " + r.items.length + " ảnh" +
+    (added < r.items.length ? " (" + (r.items.length - added) + " ảnh đã có từ lần dán trước)" : "") +
+    " · đang gom " + state.incoming.length + " ảnh. Dán tiếp trang khác để cộng thêm, xong thì bấm Gắn.", "ok");
+}
+$("pasteBox").addEventListener("paste", function (e) {
+  var cd = e.clipboardData || window.clipboardData;
+  if (!cd) return;
+  e.preventDefault();
+  this.value = "";
+  handleShopeePaste(cd);
+});
+// Ctrl+V ở bất kỳ đâu trên trang (trừ khi đang gõ trong ô nhập khác) cũng nhận — khỏi phải bấm vào ô dán
+document.addEventListener("paste", function (e) {
+  if (e.defaultPrevented || $("app").hidden || !e.clipboardData) return;
+  var t = e.target;
+  if (t && t.closest && t.closest("input,textarea,select,[contenteditable]")) return;
+  var ed = document.querySelector(".imgedit");
+  if (ed) { if (editorTake(ed, e.clipboardData)) e.preventDefault(); return; }
+  if (!e.clipboardData.getData("text/html")) return;
+  e.preventDefault();
+  handleShopeePaste(e.clipboardData);
+  $("pasteBox").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+// Gõ chữ vào ô không có tác dụng — giữ ô trống
+$("pasteBox").addEventListener("input", function () { if (this.value) this.value = ""; });
+
+/* Ảnh gom từ nhiều lần dán: cộng dồn (bỏ trùng ảnh), lưu tạm trong trình duyệt tới khi Gắn hoặc Xóa */
+var INC_KEY = "rsd-incoming", INC_MAX = 3000;
+function saveIncoming() {
+  try {
+    if (state.incoming && state.incoming.length) localStorage.setItem(INC_KEY, JSON.stringify({ items: state.incoming, batches: state.incBatches || 1 }));
+    else localStorage.removeItem(INC_KEY);
+  } catch (e) {}
+}
+function clearIncoming() { state.incoming = null; state.incBatches = 0; state.incOverwrite = false; saveIncoming(); }
+function addIncoming(list) {
+  var cur = state.incoming || [], have = {}, added = 0;
+  cur.forEach(function (x) { have[cleanImg(x.s)] = 1; });
+  (Array.isArray(list) ? list : []).forEach(function (x) {
+    if (!x || !x.s || cur.length >= INC_MAX) return;
+    var k = cleanImg(x.s); if (have[k]) return;
+    have[k] = 1; cur.push(x); added++;
+  });
+  state.incoming = cur;
+  state.incBatches = (state.incBatches || 0) + 1;
+  saveIncoming();
+  if (state.catalog) renderIncoming();
+  return added;
+}
+(function restoreIncoming() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(INC_KEY) || "null");
+    if (saved && Array.isArray(saved.items) && saved.items.length) { state.incoming = saved.items; state.incBatches = saved.batches || 1; }
+  } catch (e) {}
+})();
+
+// Ảnh trên trang danh sách thường là bản thu nhỏ (_tn, @resize_…) → đổi về ảnh gốc
+function cleanImg(u) { return String(u || "").replace(/@resize_[^\/?#]*$/, "").replace(/_tn(\.\w+)?$/, ""); }
+function normName(s) { return norm(s).replace(/[^a-z0-9]+/g, " ").trim(); }
+function prefixIn(name, text) { // độ dài phần đầu dài nhất của name có trong text (tên trên thẻ hay bị cắt “…”)
+  var lo = 0, hi = name.length;
+  while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (text.indexOf(name.slice(0, mid)) !== -1) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+function matchIncoming(list) {
+  var ps = state.catalog.products, byId = {}, byItem = {}, names = [];
+  ps.forEach(function (p) {
+    byId[p.id] = p;
+    var m = /^sp-(\d+)-(\d+)$/.exec(p.id); if (m) byItem[m[2]] = p;
+    var n = normName(p.name); if (n.length >= 12) names.push({ p: p, n: n });
+  });
+  var taken = {}, matches = [], unmatched = 0, misses = [];
+  function miss(x, url, why) { unmatched++; misses.push({ url: url, t: (x && x.t) || "", why: why }); }
+  list.forEach(function (x) {
+    var url = cleanImg(x && x.s), p = null, how = "", why = "không có trong danh sách sản phẩm của bạn";
+    if (!validUrl(url)) { miss(x, "", "link ảnh lỗi"); return; }
+    if (x.shop && x.item && byId["sp-" + x.shop + "-" + x.item]) { p = byId["sp-" + x.shop + "-" + x.item]; how = "mã"; }
+    else if (x.item && byItem[x.item]) { p = byItem[x.item]; how = "mã"; }
+    else if (x.t) {
+      var t = normName(x.t), best = null, bestLen = 0, second = 0;
+      names.forEach(function (c) {
+        var k = prefixIn(c.n, t);
+        if (k < Math.min(24, c.n.length)) return;
+        if (k > bestLen) { second = bestLen; bestLen = k; best = c.p; } else if (k > second) second = k;
+      });
+      if (best && bestLen - second >= 4) { p = best; how = "tên"; } // 2 sản phẩm tên gần giống nhau → bỏ qua cho chắc
+      else if (best) why = "tên giống nhiều sản phẩm, không chắc là sản phẩm nào";
+      else if (normName(x.t).length < 12) why = "không đọc được tên sản phẩm cạnh ảnh";
+    } else why = "không đọc được tên sản phẩm cạnh ảnh";
+    if (p && taken[p.id]) { p = null; why = "sản phẩm đã nhận 1 ảnh khác trong lần gom này"; }
+    if (!p) { miss(x, url, why); return; }
+    taken[p.id] = 1;
+    matches.push({ p: p, url: url, how: how });
+  });
+  return { matches: matches, unmatched: unmatched, misses: misses, total: list.length };
+}
+function renderIncoming(scroll) {
+  var box = $("incoming");
+  if (!state.incoming || !state.incoming.length) { box.hidden = true; box.innerHTML = ""; renderPasteBar(null); return; }
+  var r = matchIncoming(state.incoming), overwrite = !!state.incOverwrite;
+  var fresh = r.matches.filter(function (m) { return !m.p.imageUrl; }).length, has = r.matches.length - fresh;
+  var apply = overwrite ? r.matches.length : fresh;
+  var h = "<h3>Ảnh đã gom từ Shopee" + (state.incBatches > 1 ? " (" + state.incBatches + " lần dán)" : "") + "</h3>" +
+    "<div>Nhận <b>" + r.total + "</b> ảnh · khớp <b>" + r.matches.length + "</b> sản phẩm trên trang (<b>" + fresh + "</b> chưa có ảnh)" +
+    (r.unmatched ? " · " + r.unmatched + " ảnh không khớp (thường là sản phẩm bạn chưa nhập — xem bên dưới)." : ".") + "</div>";
+  if (has) h += '<label><input type="checkbox" id="incOverwrite"' + (overwrite ? " checked" : "") + "> Thay luôn ảnh của " + has + " sản phẩm đã có ảnh</label>";
+  h += '<div class="incgrid">' + r.matches.slice(0, 120).map(function (m) {
+    var skip = m.p.imageUrl && !overwrite;
+    return '<div class="inc' + (skip ? " has" : "") + '"><img src="' + esc(m.url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' +
+      '<div class="nm">' + esc(m.p.name) + "</div><div class=\"small\">khớp theo " + m.how + (skip ? " · đã có ảnh, giữ nguyên" : "") + "</div></div>";
+  }).join("") + "</div>";
+  if (r.matches.length > 120) h += '<div class="small">…và ' + (r.matches.length - 120) + " sản phẩm khác.</div>";
+  if (r.misses.length) h += '<details class="misses"><summary>Xem ' + r.misses.length + " ảnh không khớp</summary>" +
+    '<div class="incgrid">' + r.misses.slice(0, 60).map(function (m) {
+      return '<div class="inc has">' + (m.url ? '<img src="' + esc(m.url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : "") +
+        '<div class="nm">' + esc(m.t.slice(0, 80) || "(không có chữ)") + '</div><div class="small">' + esc(m.why) + "</div></div>";
+    }).join("") + "</div>" + (r.misses.length > 60 ? '<div class="small">…và ' + (r.misses.length - 60) + " ảnh khác.</div>" : "") + "</details>";
+  h += '<div class="acts"><button class="btn primary" type="button" id="incApply"' + (apply ? "" : " disabled") + ">Gắn " + apply + " ảnh</button>" +
+    '<button class="btn ghost" type="button" id="incCancel">Xóa ảnh đã gom</button><span class="msg" id="incMsg"></span></div>';
+  box.innerHTML = h; box.hidden = false;
+  if (scroll) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  var ow = $("incOverwrite");
+  if (ow) ow.addEventListener("change", function () { state.incOverwrite = this.checked; renderIncoming(); });
+  $("incCancel").addEventListener("click", function () { clearIncoming(); renderIncoming(); msg($("pasteMsg"), "", ""); });
+  renderPasteBar({ total: r.total, matched: r.matches.length, apply: apply });
+  $("incApply").addEventListener("click", function () {
+    var btn = this, items = r.matches.filter(function (m) { return overwrite || !m.p.imageUrl; })
+      .map(function (m) { return { id: m.p.id, url: m.url }; });
+    busy(btn, true);
+    api("PUT", "/api/admin/images", { items: items }).then(function (d) {
+      clearIncoming();
+      setCatalog(d.catalog);
+      msg($("listMsg"), "Đã gắn " + d.applied + " ảnh từ trang Shopee.", "ok");
+      msg($("imgMsg"), "Đã gắn " + d.applied + " ảnh — trang chủ đã hiện ảnh. Còn sản phẩm chưa có ảnh thì dán tiếp các trang Shopee khác.", "ok");
+      msg($("pasteMsg"), "Đã gắn " + d.applied + " ảnh.", "ok");
+      return loadStatus();
+    }).catch(function (err) { msg($("incMsg"), err.message, "err"); busy(btn, false); });
+  });
+}
+/* Tiến độ: bao nhiêu sản phẩm đã có ảnh */
+function renderImgProgress() {
+  var el = $("imgProgress"), ps = (state.catalog && state.catalog.products) || [];
+  if (!ps.length) { el.innerHTML = ""; return; }
+  var has = ps.filter(function (p) { return !!p.imageUrl; }).length, left = ps.length - has;
+  el.innerHTML = '<span class="bar"><i style="width:' + Math.round(has / ps.length * 100) + '%"></i></span>' +
+    "Đã có ảnh <b>" + vnd(has) + "</b>/" + vnd(ps.length) + " sản phẩm" +
+    (left ? ' · <a href="#" id="seeNoImg">xem ' + vnd(left) + " sản phẩm chưa có ảnh</a>" : " · đủ ảnh hết rồi 🎉");
+  var a = $("seeNoImg");
+  if (a) a.addEventListener("click", function (e) {
+    e.preventDefault(); $("filter").value = "noimg"; state.shown = PAGE; renderList();
+    $("filter").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+/* Tóm tắt ngay dưới ô dán: khỏi phải cuộn lên khung kết quả */
+function renderPasteBar(r) {
+  var bar = $("pasteBar");
+  if (!r) { bar.hidden = true; bar.innerHTML = ""; return; }
+  bar.hidden = false;
+  bar.innerHTML = "Đang gom <b>" + r.total + "</b> ảnh · khớp <b>" + r.matched + "</b> sản phẩm " +
+    '<button class="btn primary" type="button" id="pasteApply"' + (r.apply ? "" : " disabled") + ">Gắn " + r.apply + " ảnh</button>" +
+    '<button class="btn ghost" type="button" id="pasteClear">Xóa</button>';
+  $("pasteApply").addEventListener("click", function () { var b = $("incApply"); if (b) b.click(); });
+  $("pasteClear").addEventListener("click", function () { var b = $("incCancel"); if (b) b.click(); });
+}
+/* ---------- Thêm 1 sản phẩm ---------- */
+$("addForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var form = this, btn = form.querySelector("[type=submit]");
+  var link = $("fLink").value.trim(), img = $("fImg").value.trim();
+  if (!validUrl(link)) { msg($("addMsg"), "Link chưa đúng định dạng — cần bắt đầu bằng https://", "err"); return; }
+  if (img && !validUrl(img)) { msg($("addMsg"), "Link ảnh chưa đúng định dạng.", "err"); return; }
+  if (addImgBusy) { msg($("addMsg"), "Ảnh đang tải lên — chờ vài giây rồi bấm lại.", "err"); return; }
+  busy(btn, true);
+  api("POST", "/api/admin/products", {
+    name: $("fName").value.trim(), brand: $("fBrand").value.trim(), platform: $("fPlatform").value, cat: $("fCat").value,
+    price: +$("fPrice").value || 0, sold: +$("fSold").value || 0, link: link, imageUrl: img
+  }).then(function (d) {
+    setCatalog(d.catalog);
+    var p = d.catalog.products.filter(function (x) { return x.id === d.id; })[0];
+    msg($("addMsg"), d.warning || ("Đã thêm vào danh mục “" + (p ? p.cat : "") + "”" + (d.converted ? ", đã tự đổi sang link affiliate." : ".")), d.warning ? "err" : "ok");
+    form.reset(); $("fCat").value = "auto"; setAddImg("", "");
+  }).catch(function (err) { msg($("addMsg"), err.message, "err"); }).then(function () { busy(btn, false); });
+});
+/* Ảnh cho sản phẩm sắp thêm: Ctrl+V / kéo thả / chọn file / dán link — dùng chung cách xử lý với khung ảnh trong danh sách */
+var addImgBusy = false;
+function addImgStatus(text, kind) { var st = $("fImgStatus"); st.textContent = text || ""; st.className = "imgstatus" + (kind ? " " + kind : ""); }
+function setAddImg(url, note) {
+  $("fImg").value = url || "";
+  var prev = $("fImgPrev");
+  if (url && validUrl(url)) { prev.src = url; prev.hidden = false; } else { prev.hidden = true; prev.removeAttribute("src"); }
+  $("fImgClear").hidden = !url;
+  addImgStatus(note || "", note ? "ok" : "");
+}
+function addImgFile(file) {
+  var btn = $("addForm").querySelector("[type=submit]");
+  addImgBusy = true; busy(btn, true);
+  addImgStatus("Đang thu nhỏ & tải ảnh lên…");
+  shrinkImage(file).then(uploadImageBlob).then(function (url) { setAddImg(url, "Đã tải ảnh lên — bấm “Thêm sản phẩm” để lưu."); })
+    .catch(function (err) { addImgStatus(err.message || "Không tải được ảnh.", "err"); })
+    .then(function () { addImgBusy = false; busy(btn, false); });
+}
+function addImgTake(dt) {
+  var url = imageUrlFromTransfer(dt);
+  if (url) { setAddImg(url, "Đã nhận link ảnh — bấm “Thêm sản phẩm” để lưu."); return true; }
+  var file = imageFileFromTransfer(dt);
+  if (file) { addImgFile(file); return true; }
+  return false;
+}
+$("addForm").addEventListener("paste", function (e) {
+  var dt = e.clipboardData; if (!dt) return;
+  var t = e.target, inDrop = !!(t.closest && t.closest("#fImgDrop")), inImg = t === $("fImg");
+  var text = (dt.getData("text/plain") || "").trim();
+  if (!inDrop && !inImg && text) return;              // dán chữ vào tên / giá / link → như bình thường
+  if (inImg && validUrl(text) && !imageFileFromTransfer(dt)) return; // dán link ảnh dạng chữ → ô tự nhận
+  if (addImgTake(dt)) e.preventDefault();
+  else if (inDrop) { e.preventDefault(); addImgStatus("Không thấy ảnh trong nội dung vừa dán — copy ảnh (chuột phải → Sao chép hình ảnh) rồi dán lại.", "err"); }
+});
+$("fImg").addEventListener("input", function () {
+  var u = this.value.trim(), prev = $("fImgPrev");
+  if (validUrl(u)) { prev.src = u; prev.hidden = false; } else prev.hidden = true;
+  $("fImgClear").hidden = !u; addImgStatus("");
+});
+$("fImgClear").addEventListener("click", function () { setAddImg("", ""); $("fImgDrop").focus(); });
+$("fImgFile").addEventListener("change", function () { if (this.files[0]) addImgFile(this.files[0]); this.value = ""; });
+(function () {
+  var drop = $("fImgDrop");
+  drop.addEventListener("click", function (e) { if (!(e.target.closest && e.target.closest(".pick"))) drop.focus(); });
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function (e) { if (!drop.contains(e.relatedTarget)) drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault(); drop.classList.remove("over");
+    if (!addImgTake(e.dataTransfer)) addImgStatus("Không thấy ảnh trong thứ vừa kéo vào.", "err");
+  });
+  $("fImgPrev").addEventListener("error", function () { if (!this.hidden) addImgStatus("Không xem trước được ảnh này — kiểm tra lại link.", "err"); });
+})();
+
+/* ---------- Danh sách sản phẩm ---------- */
+function filtered() {
+  var q = norm($("q").value.trim()), f = $("filter").value;
+  var list = state.catalog.products.filter(function (p) {
+    if (f === "nolink" && validUrl(p.affiliateUrl)) return false;
+    if (f === "noimg" && p.imageUrl) return false;
+    if (f === "manual" && !p.manual) return false;
+    if (f.indexOf("cat:") === 0 && p.cat !== f.slice(4)) return false;
+    if (q && norm(p.name + " " + p.brand).indexOf(q) === -1) return false;
+    return true;
+  });
+  // Gắn ảnh: làm trước cho sản phẩm bán chạy (hiện ở ô nổi bật + dải "Đang được mua nhiều")
+  if (f === "noimg") list.sort(function (a, b) { return (b.sold || 0) - (a.sold || 0); });
+  return list;
+}
+/* Trang sản phẩm gốc trên Shopee (không phải link affiliate — mở link này không tính click) */
+function productPage(p) {
+  var m = /^sp-(\d+)-(\d+)$/.exec(p.id);
+  return m ? "https://shopee.vn/product/" + m[1] + "/" + m[2] : "";
+}
+function openImageEditor(id) {
+  var old = document.querySelector(".imgedit");
+  var wasSame = old && old.getAttribute("data-for") === id;
+  if (old) old.remove();
+  if (wasSame) return; // bấm lại lần nữa = đóng
+  var p = state.catalog.products.filter(function (x) { return x.id === id; })[0], row = $("row-" + id);
+  if (!p || !row) return;
+  var page = productPage(p);
+  var box = document.createElement("div");
+  box.className = "imgedit"; box.setAttribute("data-for", id);
+  box.innerHTML =
+    '<img class="prev" alt="" referrerpolicy="no-referrer"' + (p.imageUrl ? ' src="' + esc(imgSrc(p.imageUrl)) + '"' : " hidden") + ">" +
+    '<input type="url" value="' + esc(p.imageUrl) + '" placeholder="Dán link ảnh (https://…)" aria-label="Link ảnh cho ' + esc(p.name) + '">' +
+    '<button class="btn primary small" type="button" data-imgsave="' + esc(id) + '">Lưu ảnh</button>' +
+    (p.imageUrl ? '<button class="btn ghost small" type="button" data-imgclear="' + esc(id) + '">Bỏ ảnh</button>' : "") +
+    '<div class="imgdrop">📋 Dán ảnh <kbd>Ctrl</kbd> + <kbd>V</kbd> · kéo thả ảnh vào đây · <label class="pick">chọn ảnh từ máy' +
+      '<input type="file" accept="image/*" hidden></label><span class="imgstatus" role="status"></span></div>' +
+    '<span class="hint">' + (page ? '<a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">Mở trang sản phẩm trên Shopee ↗</a> · ' : "") +
+      "Trên trang Shopee: chuột phải vào ảnh → <b>Sao chép hình ảnh</b> rồi quay lại đây bấm Ctrl + V — dán xong là tự lưu.</span>";
+  row.insertAdjacentElement("afterend", box);
+  var input = box.querySelector("input"), prev = box.querySelector(".prev");
+  input.addEventListener("input", function () {
+    var u = input.value.trim();
+    if (validUrl(u)) { prev.hidden = false; prev.src = u; } else prev.hidden = true;
+  });
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") box.querySelector("[data-imgsave]").click(); });
+  // Dán ảnh (đang đứng trong khung), kéo thả, chọn file
+  box.addEventListener("paste", function (e) { if (e.clipboardData && editorTake(box, e.clipboardData)) e.preventDefault(); });
+  var drop = box.querySelector(".imgdrop");
+  box.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  box.addEventListener("dragleave", function (e) { if (!box.contains(e.relatedTarget)) drop.classList.remove("over"); });
+  box.addEventListener("drop", function (e) {
+    e.preventDefault(); drop.classList.remove("over");
+    if (!editorTake(box, e.dataTransfer)) editorStatus(box, "Không thấy ảnh trong thứ vừa kéo vào.", "err");
+  });
+  box.querySelector("input[type=file]").addEventListener("change", function () { if (this.files[0]) editorFile(box, this.files[0]); });
+  input.focus(); input.select();
+}
+/* ---------- Ảnh cho 1 sản phẩm: dán ảnh / kéo thả / chọn file ---------- */
+// Ảnh copy từ trang web ("Sao chép hình ảnh") có kèm <img src> → dùng thẳng link đó, khỏi tải lên.
+function imageUrlFromTransfer(dt) {
+  var html = dt.getData ? dt.getData("text/html") : "";
+  if (html) {
+    var imgs = new DOMParser().parseFromString(html, "text/html").getElementsByTagName("img");
+    for (var i = 0; i < imgs.length; i++) {
+      var u = (imgs[i].getAttribute("src") || "").trim();
+      if (u.indexOf("//") === 0) u = "https:" + u;
+      if (validUrl(u)) return shopeeImg(u) ? cleanImg(u) : u;
+    }
+  }
+  var uri = ((dt.getData && dt.getData("text/uri-list")) || "").split(/\r?\n/).filter(function (l) { return l && l.charAt(0) !== "#"; })[0];
+  return uri && validUrl(uri.trim()) && /\.(jpe?g|png|webp|gif)(\?|#|$)|susercontent\.com|\/img\//i.test(uri) ? uri.trim() : "";
+}
+function imageFileFromTransfer(dt) {
+  var i, files = dt.files || [], items = dt.items || [];
+  for (i = 0; i < files.length; i++) if (/^image\//.test(files[i].type)) return files[i];
+  for (i = 0; i < items.length; i++) if (items[i].kind === "file" && /^image\//.test(items[i].type)) return items[i].getAsFile();
+  return null;
+}
+// Thu nhỏ ≤900px, nền trắng, WebP (máy không hỗ trợ thì JPEG) → thường 30–120 KB
+function shrinkImage(file) {
+  var load = window.createImageBitmap ? createImageBitmap(file) : new Promise(function (res, rej) {
+    var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = URL.createObjectURL(file);
+  });
+  return load.then(function (bmp) {
+    var k = Math.min(1, 900 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    function blob(type, q) { return new Promise(function (res) { c.toBlob(res, type, q); }); }
+    return blob("image/webp", 0.85).then(function (b) { return b && b.type === "image/webp" && b.size <= 550 * 1024 ? b : blob("image/jpeg", 0.8); });
+  }, function () { throw new Error("Không đọc được ảnh này — thử ảnh JPG/PNG khác."); });
+}
+function uploadImageBlob(b) {
+  return fetch("/api/admin/upload-image", {
+    method: "POST", cache: "no-store", body: b,
+    headers: { "authorization": "Bearer " + getToken(), "content-type": b.type || "application/octet-stream" }
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (d) {
+      if (r.status === 401) { logout("Mã quản trị không đúng hoặc đã đổi — đăng nhập lại."); throw new Error("Sai mã quản trị."); }
+      if (!r.ok || !d.url) throw new Error(d.error || ("Lỗi tải ảnh (" + r.status + ")"));
+      return d.url;
+    });
+  });
+}
+function editorStatus(box, text, kind) { var st = box.querySelector(".imgstatus"); st.textContent = text; st.className = "imgstatus" + (kind ? " " + kind : ""); }
+function editorUse(box, url) {
+  var input = box.querySelector("input[type=url]"), prev = box.querySelector(".prev");
+  input.value = url; prev.hidden = false; prev.src = url;
+  saveImage(box.getAttribute("data-for"), url, box.querySelector("[data-imgsave]"));
+}
+function editorFile(box, file) {
+  editorStatus(box, "Đang thu nhỏ & tải ảnh lên…");
+  shrinkImage(file).then(uploadImageBlob).then(function (url) { editorUse(box, url); })
+    .catch(function (err) { editorStatus(box, err.message || "Không tải được ảnh.", "err"); });
+}
+/** Lấy ảnh từ nội dung dán / kéo thả: link ảnh có sẵn → dùng luôn; chỉ có ảnh (chụp màn hình, file) → thu nhỏ rồi tải lên. */
+function editorTake(box, dt) {
+  var url = imageUrlFromTransfer(dt);
+  if (url) { editorStatus(box, "Đã nhận link ảnh — đang lưu…"); editorUse(box, url); return true; }
+  var file = imageFileFromTransfer(dt);
+  if (file) { editorFile(box, file); return true; }
+  return false;
+}
+function saveImage(id, url, btn) {
+  if (url && !validUrl(url)) { msg($("listMsg"), "Link ảnh chưa đúng định dạng — cần bắt đầu bằng https://", "err"); return; }
+  busy(btn, true);
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#list .row")), at = rows.indexOf($("row-" + id));
+  api("PUT", "/api/admin/image", { id: id, url: url }).then(function (d) {
+    setCatalog(d.catalog); flash(id);
+    msg($("listMsg"), url ? "Đã gắn ảnh." : "Đã bỏ ảnh.", "ok");
+    // Đang lọc "Chưa có ảnh": sản phẩm vừa gắn rời danh sách → mở khung cho sản phẩm kế tiếp, dán tiếp luôn
+    if (url && $("filter").value === "noimg" && at >= 0) {
+      var next = document.querySelectorAll("#list .row")[at];
+      if (next) { openImageEditor(next.id.replace(/^row-/, "")); msg($("listMsg"), "Đã gắn ảnh — tiếp theo: dán ảnh cho sản phẩm bên dưới.", "ok"); }
+    }
+  }).catch(function (err) { msg($("listMsg"), err.message, "err"); busy(btn, false); });
+}
+function linkTag(p) {
+  if (!validUrl(p.affiliateUrl)) return '<span class="tag no">chưa có link</span>';
+  var how = { api: "link tự động", auto: "link tự sinh", manual: "link dán tay" }[p.linkSource] || "có link";
+  return '<span class="tag ok">' + how + "</span>";
+}
+function rowHTML(p, cats) {
+  var id = esc(p.id);
+  var catOpts = cats.map(function (c) { return "<option" + (c === p.cat ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
+    '<option value="__new">＋ Danh mục mới…</option>';
+  var on = !!state.sel[p.id];
+  return '<div class="row' + (on ? " sel" : "") + '" id="row-' + id + '">' +
+    '<input type="checkbox" data-pick="' + id + '"' + (on ? " checked" : "") + ' aria-label="Chọn ' + esc(p.name) + '">' +
+    '<button class="imgbtn" type="button" data-img="' + id + '" title="' + (p.imageUrl ? "Đổi ảnh" : "Gắn ảnh") + '" aria-label="Ảnh của ' + esc(p.name) + '">' +
+      (p.imageUrl ? '<img class="thumb" src="' + esc(imgSrc(p.imageUrl)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+                  : '<span class="thumb ph">＋ Gắn ảnh</span>') + "</button>" +
+    '<div><div class="nm">' + esc(p.name) + "</div>" +
+      '<div class="meta">' + esc(p.brand || "—") + " · " + platName(p.platform) + " · " + (p.price ? "₫" + vnd(p.price) : "chưa có giá") +
+      linkTag(p) + (p.manual ? '<span class="tag man">nhập tay</span>' : "") + "</div></div>" +
+    '<select data-cat="' + id + '" aria-label="Danh mục của ' + esc(p.name) + '">' + catOpts + "</select>" +
+    '<div class="linkbox"><input type="url" data-link="' + id + '" value="' + esc(p.affiliateUrl) + '" placeholder="Dán link affiliate…" aria-label="Link cho ' + esc(p.name) + '">' +
+      '<button class="btn primary small" type="button" data-save="' + id + '">Lưu</button></div>' +
+    '<div class="acts"><button class="btn danger small" type="button" data-del="' + id + '" title="' +
+      (p.manual ? "Xóa hẳn sản phẩm nhập tay" : "Gỡ khỏi trang — job hằng ngày không đưa lại; khôi phục được") + '">Xóa</button></div>' +
+  "</div>";
+}
+function renderList() {
+  var list = filtered(), cats = allCategories();
+  $("listCount").textContent = list.length === state.catalog.products.length
+    ? vnd(list.length) + " sản phẩm" : vnd(list.length) + " / " + vnd(state.catalog.products.length) + " sản phẩm khớp bộ lọc";
+  $("list").innerHTML = list.slice(0, state.shown).map(function (p) { return rowHTML(p, cats); }).join("") ||
+    '<p class="msg">Không có sản phẩm nào khớp.</p>';
+  $("moreBtn").hidden = list.length <= state.shown;
+  $("moreBtn").textContent = "Xem thêm (" + vnd(list.length - state.shown) + ")";
+  renderSelBar(list);
+}
+function renderSelBar(list) {
+  var total = state.catalog.products.length, n = Object.keys(state.sel).length;
+  var picked = list.filter(function (p) { return state.sel[p.id]; }).length;
+  $("selBar").hidden = !total;
+  $("selAll").checked = list.length > 0 && picked === list.length;
+  $("selAll").indeterminate = picked > 0 && picked < list.length;
+  $("selAllText").textContent = "Chọn tất cả " + vnd(list.length) + (list.length === total ? " sản phẩm" : " sản phẩm đang lọc");
+  $("delSelBtn").disabled = !n;
+  $("delSelBtn").textContent = n ? "Xóa " + vnd(n) + " sản phẩm đã chọn" : "Xóa đã chọn";
+  $("selClear").hidden = !n;
+}
+$("selAll").addEventListener("change", function () {
+  var on = this.checked;
+  filtered().forEach(function (p) { if (on) state.sel[p.id] = true; else delete state.sel[p.id]; });
+  renderList();
+});
+$("selClear").addEventListener("click", function () { state.sel = {}; renderList(); });
+$("delSelBtn").addEventListener("click", function () {
+  var btn = this, ids = Object.keys(state.sel);
+  if (!ids.length) return;
+  var byId = {};
+  state.catalog.products.forEach(function (p) { byId[p.id] = p; });
+  var manual = ids.filter(function (id) { return byId[id] && byId[id].manual; }).length, other = ids.length - manual;
+  var text = "Xóa " + ids.length + " sản phẩm khỏi trang?";
+  if (manual) text += "\n• " + manual + " sản phẩm nhập tay sẽ bị xóa hẳn.";
+  if (other) text += "\n• " + other + " sản phẩm tự động sẽ không hiện lại khi job chạy (khôi phục được).";
+  if (!confirm(text)) return;
+  busy(btn, true);
+  api("POST", "/api/admin/products/delete", { ids: ids }).then(function (d) {
+    state.sel = {};
+    setCatalog(d.catalog);
+    msg($("listMsg"), "Đã xóa " + vnd(d.deleted + d.hidden) + " sản phẩm" +
+      (d.hidden ? " (" + vnd(d.hidden) + " sản phẩm tự động khôi phục được)." : "."), "ok");
+    return loadStatus();
+  }).catch(function (err) { msg($("listMsg"), err.message, "err"); })
+    .then(function () { busy(btn, false); renderSelBar(filtered()); });
+});
+function flash(id) {
+  var row = $("row-" + id); if (!row) return;
+  row.classList.add("flash"); setTimeout(function () { row.classList.remove("flash"); }, 1600);
+}
+$("q").addEventListener("input", function () { state.shown = PAGE; renderList(); });
+$("filter").addEventListener("change", function () { state.shown = PAGE; renderList(); });
+$("moreBtn").addEventListener("click", function () { state.shown += PAGE; renderList(); });
+$("unhideBtn").addEventListener("click", function () {
+  var btn = this; busy(btn, true);
+  api("POST", "/api/admin/unhide").then(function (d) {
+    setCatalog(d.catalog); msg($("listMsg"), "Đã khôi phục " + d.unhidden + " sản phẩm.", "ok"); return loadStatus();
+  }).catch(function (err) { msg($("listMsg"), err.message, "err"); }).then(function () { busy(btn, false); });
+});
+$("list").addEventListener("click", function (e) {
+  var imgBtn = e.target.closest("[data-img]"), imgSave = e.target.closest("[data-imgsave]"), imgClear = e.target.closest("[data-imgclear]");
+  if (imgBtn) { openImageEditor(imgBtn.getAttribute("data-img")); return; }
+  if (imgSave) { saveImage(imgSave.getAttribute("data-imgsave"), imgSave.parentNode.querySelector("input").value.trim(), imgSave); return; }
+  if (imgClear) { saveImage(imgClear.getAttribute("data-imgclear"), "", imgClear); return; }
+  var save = e.target.closest("[data-save]"), del = e.target.closest("[data-del]");
+  if (save) {
+    var id = save.getAttribute("data-save"), input = document.querySelector('[data-link="' + CSS.escape(id) + '"]');
+    var url = input.value.trim();
+    if (url && !validUrl(url)) { msg($("listMsg"), "Link chưa đúng định dạng — cần bắt đầu bằng https://", "err"); return; }
+    busy(save, true);
+    api("PUT", "/api/admin/links", { id: id, url: url }).then(function (d) {
+      setCatalog(d.catalog); flash(id);
+      msg($("listMsg"), d.warning || (url ? (d.converted ? "Đã đổi sang link affiliate và lưu." : "Đã lưu link.") : "Đã bỏ link tay."), d.warning ? "err" : "ok");
+    }).catch(function (err) { msg($("listMsg"), err.message, "err"); busy(save, false); });
+  }
+  if (del) {
+    var did = del.getAttribute("data-del"), p = state.catalog.products.filter(function (x) { return x.id === did; })[0];
+    if (!p || !confirm(p.manual ? "Xóa hẳn “" + p.name + "”?"
+      : "Xóa “" + p.name + "” khỏi trang?\nJob hằng ngày sẽ không đưa lại sản phẩm này (khôi phục được).")) return;
+    busy(del, true);
+    api("DELETE", "/api/admin/products/" + encodeURIComponent(did)).then(function (d) {
+      delete state.sel[did];
+      setCatalog(d.catalog);
+      msg($("listMsg"), d.action === "hidden" ? "Đã xóa “" + p.name + "” khỏi trang (khôi phục được)." : "Đã xóa “" + p.name + "”.", "ok");
+      return loadStatus();
+    }).catch(function (err) { msg($("listMsg"), err.message, "err"); busy(del, false); });
+  }
+});
+$("list").addEventListener("change", function (e) {
+  var pick = e.target.closest("[data-pick]");
+  if (pick) {
+    var pid = pick.getAttribute("data-pick");
+    if (pick.checked) state.sel[pid] = true; else delete state.sel[pid];
+    pick.closest(".row").classList.toggle("sel", pick.checked);
+    renderSelBar(filtered());
+    return;
+  }
+  var sel = e.target.closest("[data-cat]"); if (!sel) return;
+  var id = sel.getAttribute("data-cat"), cat = sel.value;
+  var p = state.catalog.products.filter(function (x) { return x.id === id; })[0];
+  if (cat === "__new") {
+    cat = (prompt("Tên danh mục mới:") || "").trim();
+    if (!cat) { sel.value = p ? p.cat : ""; return; }
+  }
+  sel.disabled = true;
+  api("PUT", "/api/admin/category", { id: id, cat: cat }).then(function (d) {
+    setCatalog(d.catalog); flash(id); msg($("listMsg"), "Đã chuyển “" + (p ? p.name : id) + "” sang “" + cat + "”.", "ok");
+  }).catch(function (err) { msg($("listMsg"), err.message, "err"); sel.disabled = false; });
+});
+
+boot();
+</script>
+</body>
+</html>

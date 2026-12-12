@@ -1,0 +1,15 @@
+{
+  "name": "radar-san-deal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Radar Săn Deal — trang affiliate Shopee/TikTok Shop chạy trên Cloudflare Workers, tự tổng hợp sản phẩm và gắn link mỗi ngày",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

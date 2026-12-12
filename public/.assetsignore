@@ -1,0 +1,6 @@
+# File trong public/ KHÔNG được đưa lên Cloudflare (giữ riêng trên máy)
+# File CSV/Excel xuất từ Shopee Affiliate: chứa link affiliate + tỉ lệ hoa hồng
+data/*.csv
+data/*.tsv
+data/*.xlsx
+data/*.xls

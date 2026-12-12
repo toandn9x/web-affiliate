@@ -130,6 +130,16 @@ kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border:1px solid var(--
 @media(max-width:720px){.grid3{grid-template-columns:1fr}.grid3 .span2{grid-column:auto}}
 
 /* Danh sách */
+/* Tab lọc nhanh: tất cả / chưa có ảnh / chưa có link affiliate (kèm số lượng; tab còn việc thì số màu cam) */
+.ftabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.ftab{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;
+  background:#fff;font:inherit;font-size:.88rem;font-weight:600;color:var(--ink2);cursor:pointer}
+.ftab:hover{border-color:var(--faint)}
+.ftab .n{min-width:24px;padding:0 7px;border-radius:99px;background:var(--tint);color:var(--muted);font-size:.76rem;font-weight:700;line-height:20px;text-align:center}
+.ftab.todo .n{background:var(--accent-soft);color:var(--accent)}
+.ftab.done .n{background:var(--ok-soft);color:var(--ok)}
+.ftab[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ftab[aria-selected=true] .n{background:rgba(255,255,255,.2);color:#fff}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
 .toolbar input[type=search]{flex:1;min-width:200px}
 .toolbar select{width:auto;min-width:180px}
@@ -172,6 +182,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 .addimg-row input{flex:1;min-width:0}
 .addimg-hint{display:block;font-size:.78rem;color:var(--muted);margin-top:6px}
 .row .nm{font-weight:600;font-size:.9rem;line-height:1.35;word-break:break-word}
+.row a.nm{display:block;color:inherit;text-decoration:none}
+.row a.nm:hover{color:var(--accent);text-decoration:underline}
+.row a.nm .ext{color:var(--accent);font-weight:700}
 .row .meta{font-size:.78rem;color:var(--muted);margin-top:2px}
 .tag{display:inline-block;border-radius:99px;padding:0 7px;font-size:.72rem;font-weight:600;margin-left:4px}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}
@@ -225,7 +238,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
       <div class="stats">
         <div class="stat"><b class="num" id="stTotal">—</b><span>sản phẩm trên trang</span></div>
         <div class="stat"><b class="num" id="stLinked">—</b><span>đã có link affiliate</span></div>
-        <div class="stat"><b class="num" id="stNoLink">—</b><span>chưa có link</span></div>
+        <div class="stat"><b class="num" id="stNoLink">—</b><span>chưa có link affiliate</span></div>
         <div class="stat"><b class="num" id="stManual">—</b><span>sản phẩm nhập tay</span></div>
       </div>
       <p class="homesec" id="homeSections"></p>
@@ -307,6 +320,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
     <section class="card">
       <h2>Sản phẩm trên trang</h2>
       <p class="desc">Sửa link hoặc danh mục từng sản phẩm. Link dán tay được ưu tiên hơn link tự động. <b>Xóa</b>: sản phẩm nhập tay bị xóa hẳn; sản phẩm lấy tự động (Shopee API) sẽ không hiện lại khi job chạy (khôi phục được). Tick nhiều ô để xóa một lần — ví dụ lọc “Sản phẩm nhập tay” rồi chọn tất cả để xóa sạch và nhập lại.</p>
+      <div class="ftabs" id="fTabs" role="tablist" aria-label="Lọc nhanh: sản phẩm cần bổ sung"></div>
       <div class="toolbar">
         <input type="search" id="q" placeholder="Tìm theo tên, thương hiệu…" aria-label="Tìm sản phẩm">
         <select id="filter" aria-label="Lọc sản phẩm"></select>
@@ -332,7 +346,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 "use strict";
 var TOKEN_KEY = "rsd_admin_token";
 var PAGE = 50;
-var state = { catalog: null, status: null, shown: PAGE, sel: {} }; // sel: {id: true} các sản phẩm đang tick
+var state = { catalog: null, status: null, shown: PAGE, sel: {}, tab: "" }; // sel: {id: true} các sản phẩm đang tick; tab: lọc nhanh
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -434,7 +448,7 @@ function renderStatus() {
   $("unhideBtn").textContent = "Khôi phục " + hidden + " sản phẩm tự động đã xóa";
 }
 function renderStats() {
-  var ps = state.catalog.products, linked = ps.filter(function (p) { return validUrl(p.affiliateUrl); }).length;
+  var ps = state.catalog.products, linked = ps.filter(function (p) { return isAffLink(p.affiliateUrl); }).length;
   $("stTotal").textContent = vnd(ps.length);
   $("stLinked").textContent = vnd(linked);
   $("stNoLink").textContent = vnd(ps.length - linked);
@@ -472,10 +486,11 @@ function renderCategoryOptions() {
   var opts = '<option value="auto">Tự nhận theo tên sản phẩm</option>' + cats.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
   ["bulkCat", "fCat"].forEach(function (id) { var v = $(id).value; $(id).innerHTML = opts; if (v) $(id).value = v; });
   var f = $("filter").value;
-  $("filter").innerHTML = '<option value="">Tất cả sản phẩm</option><option value="nolink">Chưa có link</option>' +
-    '<option value="noimg">Chưa có ảnh (bán chạy trước)</option><option value="manual">Sản phẩm nhập tay</option>' +
+  // "Chưa có ảnh" / "Chưa có link affiliate" nằm ở hàng tab phía trên (lọc được kết hợp với ô này)
+  $("filter").innerHTML = '<option value="">Mọi danh mục</option><option value="manual">Sản phẩm nhập tay</option>' +
     '<optgroup label="Danh mục">' + cats.map(function (c) { return '<option value="cat:' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</optgroup>";
   if (f) $("filter").value = f;
+  if ($("filter").selectedIndex < 0) $("filter").value = "";
 }
 
 /* ---------- Nhập hàng loạt ---------- */
@@ -765,8 +780,8 @@ function renderImgProgress() {
     (left ? ' · <a href="#" id="seeNoImg">xem ' + vnd(left) + " sản phẩm chưa có ảnh</a>" : " · đủ ảnh hết rồi 🎉");
   var a = $("seeNoImg");
   if (a) a.addEventListener("click", function (e) {
-    e.preventDefault(); $("filter").value = "noimg"; state.shown = PAGE; renderList();
-    $("filter").scrollIntoView({ behavior: "smooth", block: "center" });
+    e.preventDefault(); setTab("noimg");
+    $("fTabs").scrollIntoView({ behavior: "smooth", block: "center" });
   });
 }
 /* Tóm tắt ngay dưới ô dán: khỏi phải cuộn lên khung kết quả */
@@ -853,18 +868,41 @@ $("fImgFile").addEventListener("change", function () { if (this.files[0]) addImg
 })();
 
 /* ---------- Danh sách sản phẩm ---------- */
+/* Link affiliate thật: link rút gọn Shopee (s.shopee.vn…), link shopee.vn có mã affiliate, link TikTok.
+   Link trang sản phẩm shopee.vn thường thì chưa tính hoa hồng → vẫn nằm trong tab "Chưa có link affiliate".
+   Giống linkKind() trong src/links.js. */
+var AFF_SHORT_HOSTS = ["s.shopee.vn", "shope.ee", "shp.ee", "vn.shp.ee"];
+function isAffLink(u) {
+  if (!validUrl(u)) return false;
+  var x = new URL(u), h = x.hostname.toLowerCase();
+  if (AFF_SHORT_HOSTS.indexOf(h) !== -1) return true;
+  if (h === "shopee.vn" || /\.shopee\.vn$/.test(h))
+    return (x.searchParams.get("utm_medium") || "").toLowerCase() === "affiliates" || /^an_/.test(x.searchParams.get("utm_source") || "");
+  return true;
+}
+var TABS = [["", "Tất cả"], ["noimg", "Chưa có ảnh"], ["nolink", "Chưa có link affiliate"]];
+function inTab(tab, p) { return tab === "noimg" ? !p.imageUrl : tab === "nolink" ? !isAffLink(p.affiliateUrl) : true; }
+function renderTabs() {
+  var ps = state.catalog.products;
+  $("fTabs").innerHTML = TABS.map(function (t) {
+    var n = ps.filter(function (p) { return inTab(t[0], p); }).length, on = state.tab === t[0];
+    return '<button type="button" class="ftab' + (t[0] ? (n ? " todo" : " done") : "") + '" role="tab" aria-selected="' + on + '" data-tab="' + t[0] + '">' +
+      t[1] + ' <span class="n num">' + (t[0] && !n ? "✓ 0" : vnd(n)) + "</span></button>";
+  }).join("");
+}
+function setTab(tab) { state.tab = tab; state.shown = PAGE; renderList(); }
+$("fTabs").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) setTab(b.getAttribute("data-tab")); });
 function filtered() {
   var q = norm($("q").value.trim()), f = $("filter").value;
   var list = state.catalog.products.filter(function (p) {
-    if (f === "nolink" && validUrl(p.affiliateUrl)) return false;
-    if (f === "noimg" && p.imageUrl) return false;
+    if (!inTab(state.tab, p)) return false;
     if (f === "manual" && !p.manual) return false;
     if (f.indexOf("cat:") === 0 && p.cat !== f.slice(4)) return false;
     if (q && norm(p.name + " " + p.brand).indexOf(q) === -1) return false;
     return true;
   });
-  // Gắn ảnh: làm trước cho sản phẩm bán chạy (hiện ở ô nổi bật + dải "Đang được mua nhiều")
-  if (f === "noimg") list.sort(function (a, b) { return (b.sold || 0) - (a.sold || 0); });
+  // Bổ sung ảnh / link: làm trước cho sản phẩm bán chạy (hiện ở ô nổi bật + dải gợi ý trang chủ)
+  if (state.tab) list.sort(function (a, b) { return (b.sold || 0) - (a.sold || 0); });
   return list;
 }
 /* Trang sản phẩm gốc trên Shopee (không phải link affiliate — mở link này không tính click) */
@@ -983,7 +1021,7 @@ function saveImage(id, url, btn) {
     setCatalog(d.catalog); flash(id);
     msg($("listMsg"), url ? "Đã gắn ảnh." : "Đã bỏ ảnh.", "ok");
     // Đang lọc "Chưa có ảnh": sản phẩm vừa gắn rời danh sách → mở khung cho sản phẩm kế tiếp, dán tiếp luôn
-    if (url && $("filter").value === "noimg" && at >= 0) {
+    if (url && state.tab === "noimg" && at >= 0) {
       var next = document.querySelectorAll("#list .row")[at];
       if (next) { openImageEditor(next.id.replace(/^row-/, "")); msg($("listMsg"), "Đã gắn ảnh — tiếp theo: dán ảnh cho sản phẩm bên dưới.", "ok"); }
     }
@@ -991,6 +1029,7 @@ function saveImage(id, url, btn) {
 }
 function linkTag(p) {
   if (!validUrl(p.affiliateUrl)) return '<span class="tag no">chưa có link</span>';
+  if (!isAffLink(p.affiliateUrl)) return '<span class="tag no" title="Link shopee.vn thường chưa tính hoa hồng — dán link s.shopee.vn">link thường, chưa affiliate</span>';
   var how = { api: "link tự động", auto: "link tự sinh", manual: "link dán tay" }[p.linkSource] || "có link";
   return '<span class="tag ok">' + how + "</span>";
 }
@@ -1004,7 +1043,11 @@ function rowHTML(p, cats) {
     '<button class="imgbtn" type="button" data-img="' + id + '" title="' + (p.imageUrl ? "Đổi ảnh" : "Gắn ảnh") + '" aria-label="Ảnh của ' + esc(p.name) + '">' +
       (p.imageUrl ? '<img class="thumb" src="' + esc(imgSrc(p.imageUrl)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
                   : '<span class="thumb ph">＋ Gắn ảnh</span>') + "</button>" +
-    '<div><div class="nm">' + esc(p.name) + "</div>" +
+    // Tên sản phẩm là link mở sản phẩm (link affiliate đang dùng) ở tab mới; chưa có link thì chỉ là chữ
+    '<div>' + (validUrl(p.affiliateUrl)
+      ? '<a class="nm" href="' + esc(p.affiliateUrl) + '" target="_blank" rel="noopener sponsored" title="Mở sản phẩm trên ' + platName(p.platform) + ' (tab mới)">' +
+          esc(p.name) + '<span class="ext" aria-hidden="true"> ↗</span></a>'
+      : '<div class="nm">' + esc(p.name) + "</div>") +
       '<div class="meta">' + esc(p.brand || "—") + " · " + platName(p.platform) + " · " + (p.price ? "₫" + vnd(p.price) : "chưa có giá") +
       linkTag(p) + (p.manual ? '<span class="tag man">nhập tay</span>' : "") + "</div></div>" +
     '<select data-cat="' + id + '" aria-label="Danh mục của ' + esc(p.name) + '">' + catOpts + "</select>" +
@@ -1015,6 +1058,7 @@ function rowHTML(p, cats) {
   "</div>";
 }
 function renderList() {
+  renderTabs();
   var list = filtered(), cats = allCategories();
   $("listCount").textContent = list.length === state.catalog.products.length
     ? vnd(list.length) + " sản phẩm" : vnd(list.length) + " / " + vnd(state.catalog.products.length) + " sản phẩm khớp bộ lọc";
@@ -1074,6 +1118,14 @@ $("unhideBtn").addEventListener("click", function () {
     setCatalog(d.catalog); msg($("listMsg"), "Đã khôi phục " + d.unhidden + " sản phẩm.", "ok"); return loadStatus();
   }).catch(function (err) { msg($("listMsg"), err.message, "err"); }).then(function () { busy(btn, false); });
 });
+// Ô link: dán xong nhấn Enter = Lưu (dán liên tục trong tab "Chưa có link affiliate")
+$("list").addEventListener("keydown", function (e) {
+  var input = e.target.closest && e.target.closest("[data-link]");
+  if (!input || e.key !== "Enter") return;
+  e.preventDefault();
+  var btn = document.querySelector('[data-save="' + CSS.escape(input.getAttribute("data-link")) + '"]');
+  if (btn && !btn.disabled) btn.click();
+});
 $("list").addEventListener("click", function (e) {
   var imgBtn = e.target.closest("[data-img]"), imgSave = e.target.closest("[data-imgsave]"), imgClear = e.target.closest("[data-imgclear]");
   if (imgBtn) { openImageEditor(imgBtn.getAttribute("data-img")); return; }
@@ -1085,9 +1137,18 @@ $("list").addEventListener("click", function (e) {
     var url = input.value.trim();
     if (url && !validUrl(url)) { msg($("listMsg"), "Link chưa đúng định dạng — cần bắt đầu bằng https://", "err"); return; }
     busy(save, true);
+    var rows = Array.prototype.slice.call(document.querySelectorAll("#list .row")), at = rows.indexOf($("row-" + id));
     api("PUT", "/api/admin/links", { id: id, url: url }).then(function (d) {
       setCatalog(d.catalog); flash(id);
       msg($("listMsg"), d.warning || (url ? (d.converted ? "Đã đổi sang link affiliate và lưu." : "Đã lưu link.") : "Đã bỏ link tay."), d.warning ? "err" : "ok");
+      // Đang ở tab "Chưa có link affiliate": sản phẩm vừa đủ link rời danh sách → đặt con trỏ vào ô link sản phẩm kế tiếp
+      if (url && state.tab === "nolink" && at >= 0 && !$("row-" + id)) {
+        var next = document.querySelectorAll("#list .row")[at];
+        if (next) {
+          next.querySelector("[data-link]").focus();
+          if (!d.warning) msg($("listMsg"), "Đã lưu link — tiếp theo: dán link cho sản phẩm bên dưới.", "ok");
+        }
+      }
     }).catch(function (err) { msg($("listMsg"), err.message, "err"); busy(save, false); });
   }
   if (del) {

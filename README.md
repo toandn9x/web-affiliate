@@ -3,7 +3,6 @@
 Trang affiliate giới thiệu sản phẩm bán chạy Shopee / TikTok Shop, chạy trên Cloudflare Workers (gói Free).
 
 - **Trang công khai:** https://sale.toandn62.workers.dev
-- **Trang quản trị:** https://sale.toandn62.workers.dev/admin/ (cần mã quản trị)
 - **Dữ liệu:** sản phẩm, link, ảnh và lịch sử giá được lưu trong Cloudflare KV (`DATA`). Trang công khai đọc dữ liệu qua `/api/products`.
 
 ## Sử dụng hằng ngày

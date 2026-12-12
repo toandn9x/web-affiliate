@@ -378,7 +378,10 @@ function api(method, path, body) {
   }).then(function (r) {
     return r.json().catch(function () { return {}; }).then(function (d) {
       if (r.status === 401) { logout("Mã quản trị không đúng hoặc đã đổi — đăng nhập lại."); throw new Error(d.error || "Sai mã quản trị."); }
-      if (!r.ok) throw new Error(d.error || ("Lỗi máy chủ (" + r.status + ")"));
+      // 5xx không kèm thông báo = Cloudflare dừng request (thường do quá thời gian xử lý của gói miễn phí) — chưa ghi gì
+      if (!r.ok) throw new Error(d.error || (r.status >= 500
+        ? "Máy chủ xử lý quá lâu nên bị dừng (lỗi " + r.status + ") — chưa có gì thay đổi. Bấm lại thử; nếu vẫn lỗi, chia file nhỏ hơn hoặc xóa bớt sản phẩm cũ."
+        : "Lỗi máy chủ (" + r.status + ")"));
       return d;
     });
   });
@@ -518,13 +521,14 @@ $("bulkBtn").addEventListener("click", function () {
     if (c.auto) how.push(c.auto + " tự nhận theo tên");
     if (c.file) how.push(c.file + " theo cột danh mục trong file");
     if (c.chosen) how.push(c.chosen + " theo danh mục đã chọn");
+    if (c.kept) how.push(c.kept + " giữ danh mục cũ");
     if (how.length) h += '<div style="margin-top:6px">Phân loại: ' + how.join(" · ") + ".</div>";
     if (c.fallback) h += '<div class="err" style="margin-top:4px">' + c.fallback + ' sản phẩm không nhận ra danh mục → xếp vào “Khác”. <a href="#" id="showOther">Xem và sửa</a>.</div>';
     if (d.skippedCount) h += '<div style="margin-top:6px">Bỏ qua ' + d.skippedCount + " dòng:<ul>" + d.skipped.map(function (s) { return "<li>Dòng " + s.line + ": " + esc(s.reason) + "</li>"; }).join("") + "</ul></div>";
     if (d.warning) h += '<div class="err" style="margin-top:6px">' + esc(d.warning) + "</div>";
     out.innerHTML = '<div class="result' + (d.warning || d.skippedCount || c.fallback ? " warn" : "") + '">' + h + "</div>";
     var so = $("showOther");
-    if (so) so.addEventListener("click", function (e) { e.preventDefault(); $("filter").value = "cat:Khác"; state.shown = PAGE; renderList(); $("filter").scrollIntoView({ behavior: "smooth", block: "center" }); });
+    if (so) so.addEventListener("click", function (e) { e.preventDefault(); showCategory("Khác"); });
     $("bulkText").value = ""; $("bulkFile").value = "";
     loadStatus();
   }).catch(function (err) { out.innerHTML = '<p class="msg err">' + esc(err.message) + "</p>"; })
@@ -892,6 +896,13 @@ function renderTabs() {
   }).join("");
 }
 function setTab(tab) { state.tab = tab; state.shown = PAGE; renderList(); }
+/* Lọc đúng 1 danh mục: bỏ ô tìm kiếm + tab đang chọn để không bị lọc chồng, rồi cuộn tới danh sách */
+function showCategory(cat) {
+  var v = "cat:" + cat;
+  if (!$("filter").querySelector('option[value="' + v + '"]')) $("filter").insertAdjacentHTML("beforeend", '<option value="' + esc(v) + '">' + esc(cat) + "</option>");
+  $("filter").value = v; $("q").value = ""; state.tab = ""; state.shown = PAGE; renderList();
+  $("fTabs").scrollIntoView({ behavior: "smooth", block: "start" });
+}
 $("fTabs").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) setTab(b.getAttribute("data-tab")); });
 function filtered() {
   var q = norm($("q").value.trim()), f = $("filter").value;

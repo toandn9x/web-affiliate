@@ -79,6 +79,7 @@ export function norm(s) {
 // Dấu thanh (huyền, sắc, ngã, hỏi, nặng) tách khỏi chữ và gắn vào cuối từ, nên "hoá" và "hóa"
 // cùng thành "hoa1", còn "kèm" (kem2) khác "kem", "giấy" (giây1) khác "giày" (giay2).
 const TONES = { "̀": "2", "́": "1", "̃": "4", "̉": "3", "̣": "5" };
+const TONE_RE = /[̣̀́̃̉]/g;
 
 export function canon(s) {
   return String(s ?? "")
@@ -86,46 +87,64 @@ export function canon(s) {
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim()
-    .split(" ")
-    .map((word) => {
+    .replace(/[^ ]+/g, (word) => {
       let tone = "";
-      let base = "";
-      for (const ch of word) {
-        if (TONES[ch]) tone = TONES[ch];
-        else base += ch;
-      }
-      return base.normalize("NFC") + tone;
+      const base = word.replace(TONE_RE, (m) => { tone = TONES[m]; return ""; }); // dấu cuối cùng trong từ được giữ
+      return base + tone;
     })
-    .join(" ");
+    .normalize("NFC"); // ghép lại chữ (â, ơ, ư…) — dấu cách/chữ số cuối từ không ghép nên như làm từng từ
 }
 
-const compile = (fn) =>
-  Object.entries(CATEGORY_KEYWORDS).map(([cat, phrases]) => ({
-    cat,
-    phrases: [...new Set(phrases.map(fn).filter(Boolean))].map((text) => ({ text, words: text.split(" ").length })),
-  }));
+// Bảng tra: cụm từ (đã chuẩn hóa) → các danh mục chứa nó. Thay vì thử lần lượt ~300 cụm với mỗi tên
+// sản phẩm, classify() chỉ tra các cụm 1…maxWords từ liên tiếp có trong tên (nhanh ~10 lần, kết quả như cũ).
+const CATS = Object.keys(CATEGORY_KEYWORDS);
+const compile = (fn) => {
+  const lookup = new Map();
+  const prefixes = new Set(); // "nồi", "nồi chiên", "nồi chiên không"… → cụm không phải đầu từ khóa nào thì thôi nối thêm
+  CATS.forEach((cat, ci) => {
+    for (const text of new Set(CATEGORY_KEYWORDS[cat].map(fn).filter(Boolean))) {
+      const parts = text.split(" ");
+      parts.forEach((_, k) => prefixes.add(parts.slice(0, k + 1).join(" ")));
+      if (!lookup.has(text)) lookup.set(text, []);
+      lookup.get(text).push({ ci, words: parts.length });
+    }
+  });
+  return { lookup, prefixes };
+};
 const COMPILED = { accented: compile(canon), plain: compile(norm) };
 
 /** Trả tên danh mục khớp nhất, hoặc null nếu không nhận ra. */
 export function classify(text) {
   // Tên có dấu → so khớp giữ dấu; tên viết không dấu (vd. lấy từ URL) → so khớp không dấu.
   const accented = /[^\x00-\x7F]/.test(String(text ?? ""));
-  const t = ` ${accented ? canon(text) : norm(text)} `;
-  let best = null;
-  for (const { cat, phrases } of accented ? COMPILED.accented : COMPILED.plain) {
-    let longest = 0;
-    let total = 0;
-    for (const p of phrases) {
-      if (t.includes(` ${p.text} `)) {
-        longest = Math.max(longest, p.words);
-        total += p.words;
+  const { lookup, prefixes } = accented ? COMPILED.accented : COMPILED.plain;
+  const tokens = (accented ? canon(text) : norm(text)).split(" ").filter(Boolean);
+  // Điểm mỗi danh mục = cụm khớp dài nhất × 100 + tổng số từ của các cụm khớp (mỗi cụm tính 1 lần)
+  const longest = new Array(CATS.length).fill(0);
+  const total = new Array(CATS.length).fill(0);
+  const seen = new Set();
+  for (let i = 0; i < tokens.length; i++) {
+    let gram = "";
+    for (let n = 1; i + n <= tokens.length; n++) {
+      gram = n === 1 ? tokens[i] : gram + " " + tokens[i + n - 1];
+      if (!prefixes.has(gram)) break;
+      const hits = lookup.get(gram);
+      if (!hits || seen.has(gram)) continue;
+      seen.add(gram);
+      for (const { ci, words } of hits) {
+        if (words > longest[ci]) longest[ci] = words;
+        total[ci] += words;
       }
     }
-    if (!longest) continue;
-    const score = longest * 100 + total;
-    if (!best || score > best.score) best = { cat, score };
   }
-  return best ? best.cat : null;
+  let best = -1;
+  let bestScore = 0;
+  for (let ci = 0; ci < CATS.length; ci++) {
+    if (!longest[ci]) continue;
+    const score = longest[ci] * 100 + total[ci];
+    if (score > bestScore) { best = ci; bestScore = score; } // hòa điểm → danh mục đứng trước thắng (như cũ)
+  }
+  return best < 0 ? null : CATS[best];
 }
 
 export const KNOWN_CATEGORIES = Object.keys(CATEGORY_KEYWORDS);

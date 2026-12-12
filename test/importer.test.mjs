@@ -140,6 +140,30 @@ describe("POST /api/admin/import", () => {
     assert.equal(env.DATA.json(KEYS.overrides).products.length, 2);
   });
 
+  test("không giới hạn tổng số sản phẩm; tên không nhận ra → “Khác”, sản phẩm cũ giữ danh mục cũ", async () => {
+    const env = makeEnv();
+    await call(env, { cat: "Làm đẹp", text: "Qwerty A | 100000 | https://s.shopee.vn/a" });
+    const ov = env.DATA.json(KEYS.overrides);
+    for (let i = ov.products.length; i < 1499; i++) {
+      ov.products.push({ id: "u" + i, name: "Sp " + i, cat: "Thời trang", price: 1000, sold: 1, affiliateUrl: "https://s.shopee.vn/z" + i, source: "manual", addedAt: "2026-12-01T00:00:00Z" });
+    }
+    env.DATA.store.set(KEYS.overrides, { value: JSON.stringify(ov), options: {} });
+    // Đã có 1.499 sản phẩm (quá mức 500/1.500 cũ). Tên không nhận ra danh mục: dòng 1 là sản phẩm cũ, dòng 2–4 mới
+    const text = ["Qwerty A mới | 90000 | https://s.shopee.vn/a", "Qwerty X | 1000 | https://s.shopee.vn/x", "Qwerty Y | 1000 | https://s.shopee.vn/y", "Qwerty Z | 1000 | https://s.shopee.vn/zz"].join("\n");
+    const d = await (await call(env, { cat: "auto", text })).json();
+    assert.deepEqual([d.added, d.updated], [3, 1]);
+    assert.equal(d.skippedCount, 0);
+    assert.equal(d.categories.fallback, 3, "chỉ đếm sản phẩm thực sự nằm ở “Khác”");
+    assert.equal(d.categories.kept, 1);
+    assert.deepEqual(d.categories.byCat, { "Làm đẹp": 1, "Khác": 3 });
+    const saved = env.DATA.json(KEYS.overrides).products;
+    assert.equal(saved.length, 1502);
+    const a = saved.find((p) => p.affiliateUrl === "https://s.shopee.vn/a");
+    assert.deepEqual([a.name, a.cat], ["Qwerty A mới", "Làm đẹp"], "tên mới không nhận ra → giữ danh mục cũ");
+    assert.equal(d.catalog.products.filter((p) => p.cat === "Khác").length, 3, "“Xem và sửa” lọc “Khác” sẽ thấy đúng các sản phẩm đó");
+    assert.equal(d.catalog.products.length, 1502, "trang hiện đủ, không cắt bớt");
+  });
+
   test("link shopee.vn thường khi chưa có key → vẫn nhập, kèm cảnh báo", async () => {
     const env = makeEnv();
     const d = await (await call(env, { text: "https://shopee.vn/Ao-thun-i.5.6" })).json();

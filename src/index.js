@@ -21,14 +21,21 @@ const PUBLIC_HEADERS = {
   "access-control-allow-origin": "*",
 };
 
+const rawJSON = (text) => new Response(text, {
+  headers: { "content-type": "application/json; charset=utf-8", ...PUBLIC_HEADERS },
+});
+
 async function getProducts(env, url) {
   const date = url.searchParams.get("date");
   if (date) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: "date phải có dạng YYYY-MM-DD" }, 400);
-    const snapshot = await getJSON(env.DATA, KEYS.history(date), null);
-    return snapshot ? json(snapshot, 200, PUBLIC_HEADERS) : json({ error: "Không có dữ liệu ngày này." }, 404);
+    const snapshot = await env.DATA.get(KEYS.history(date), "text");
+    return snapshot ? rawJSON(snapshot) : json({ error: "Không có dữ liệu ngày này." }, 404);
   }
-  let catalog = await getJSON(env.DATA, KEYS.catalog, null);
+  // Mỗi lượt xem trang gọi API này: gửi nguyên văn chuỗi đã lưu, không parse/stringify lại → CPU gần như không đổi dù nhiều sản phẩm.
+  const text = await env.DATA.get(KEYS.catalog, "text");
+  if (text && text.startsWith(`{"version":${CATALOG_VERSION},`)) return rawJSON(text);
+  let catalog = text ? JSON.parse(text) : null;
   if (!catalog) {
     // Chưa chạy job lần nào: ghép từ sản phẩm đã nhập (nếu có), không ghi KV.
     const overrides = await getJSON(env.DATA, KEYS.overrides, emptyOverrides());

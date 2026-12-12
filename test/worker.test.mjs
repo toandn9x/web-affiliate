@@ -272,6 +272,10 @@ describe("HTTP API", () => {
 
     d = await (await call(env, "GET", "/api/products")).json();
     assert.equal(env.DATA.puts.filter((p) => p.key === KEYS.catalog).length, 1, "lần đọc sau không ghi nữa");
+    const res = await call(env, "GET", "/api/products");
+    assert.equal(await res.text(), env.DATA.store.get(KEYS.catalog).value, "catalog đúng phiên bản → gửi nguyên văn, không parse lại");
+    assert.equal(res.headers.get("cache-control"), "public, max-age=60");
+    assert.match(res.headers.get("content-type"), /application\/json/);
   });
 
   test("API quản trị từ chối khi sai/thiếu mã", async () => {

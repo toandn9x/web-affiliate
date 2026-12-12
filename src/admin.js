@@ -29,7 +29,9 @@ import { KEYS, getJSON, json, num, putJSON, str, validUrl } from "./util.js";
 const MAX_BODY = 32 * 1024;
 const MAX_IMPORT_BODY = 512 * 1024;
 const MAX_IMPORT_ROWS = 500;
-const MAX_MANUAL = 500;
+// Không giới hạn tổng số sản phẩm nhập tay (chủ trang chọn 12/2026). Mỗi thao tác ghép lại cả danh sách nên càng nhiều
+// sản phẩm càng chậm (đo: ~16ms/1.000 sp mỗi lần lưu); quá giới hạn CPU của gói miễn phí thì Cloudflare dừng request
+// → không ghi gì, trang quản trị báo lỗi (xem api() trong public/admin/index.html).
 const MAX_HIDDEN = 2000;
 const MAX_LINKS = 2000;
 const MAX_DELETE = 1000;
@@ -144,7 +146,6 @@ async function addProduct(request, env) {
   if (imageUrl && !validUrl(imageUrl)) throw new HttpError(400, "Link ảnh chưa đúng định dạng.");
 
   const overrides = await loadOverrides(env);
-  if (overrides.products.length >= MAX_MANUAL) throw new HttpError(409, `Tối đa ${MAX_MANUAL} sản phẩm thêm tay.`);
 
   const product = {
     id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -185,27 +186,25 @@ async function importProducts(request, env) {
   let added = 0;
   let updated = 0;
   let rawLinks = 0;
-  const catStats = { file: 0, chosen: 0, auto: 0, fallback: 0 };
+  const catStats = { file: 0, chosen: 0, auto: 0, kept: 0, fallback: 0 };
   const byCat = {};
   const today = vnDay();
   let snapshots = 0;
   for (const { line, catHow, ...item } of items) {
-    catStats[catHow]++;
-    byCat[item.cat] = (byCat[item.cat] || 0) + 1;
+    const existing = byId.get(item.id);
     if (!item.affiliateUrl && item.productUrl) {
       rawLinks++;
       // Chưa có key API: tạm dùng link thường để nút vẫn bấm được; có key thì job sẽ đổi.
       if (!creds) item.affiliateUrl = item.productUrl;
     }
-    const existing = byId.get(item.id);
     if (existing) {
+      // Tên mới không nhận ra danh mục → giữ danh mục cũ thay vì đổi thành "Khác".
+      if (catHow === "fallback" && existing.cat && existing.cat !== FALLBACK_CATEGORY) item.cat = existing.cat;
       // Chỉ ghi đè trường có giá trị (file mới thiếu ảnh/giá thì giữ dữ liệu cũ).
       for (const [k, v] of Object.entries(item)) if (v !== "" && v !== 0) existing[k] = v;
       existing.updatedAt = new Date().toISOString();
       if (recordSnapshot(existing, today)) snapshots++;
       updated++;
-    } else if (overrides.products.length + fresh.length >= MAX_MANUAL) {
-      skipped.push({ line, reason: `vượt giới hạn ${MAX_MANUAL} sản phẩm thêm tay` });
     } else {
       item.addedAt = new Date().toISOString();
       if (recordSnapshot(item, today)) snapshots++;
@@ -213,6 +212,11 @@ async function importProducts(request, env) {
       byId.set(item.id, item);
       added++;
     }
+    // Thống kê theo danh mục hiện trên trang (đã tính danh mục sửa tay)
+    const shown = overrides.cats[item.id] || item.cat;
+    const how = catHow === "fallback" && shown !== FALLBACK_CATEGORY ? "kept" : catHow;
+    catStats[how]++;
+    byCat[shown] = (byCat[shown] || 0) + 1;
   }
   overrides.products = [...fresh, ...overrides.products];
 

@@ -807,6 +807,9 @@ footer{margin-top:64px;background:#fbf9f5;border-top:1px solid var(--line);color
    DỮ LIỆU — trang tải danh sách sản phẩm từ Worker (/api/products):
    sản phẩm chủ trang nhập ở /admin/ (+ Shopee Affiliate API khi có key).
    ============================================================ */
+// Tải lại trang luôn bắt đầu từ đầu trang. Mặc định trình duyệt cuộn về chỗ cũ, mà danh sách sản phẩm
+// tải sau nên lúc cuộn trang còn ngắn → rơi xuống cuối trang.
+if("scrollRestoration" in history)history.scrollRestoration="manual";
 var SOURCE_PRODUCTS = [];
 var DEFAULT_META = {
   source:"none", sourceName:"Shopee Shop", sourceUrl:"https://shopee.vn",

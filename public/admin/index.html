@@ -344,6 +344,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
 
 <script>
 "use strict";
+// Tải lại trang luôn bắt đầu từ đầu trang (không để trình duyệt cuộn về chỗ cũ khi dữ liệu chưa tải xong)
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 var TOKEN_KEY = "rsd_admin_token";
 var PAGE = 50;
 var state = { catalog: null, status: null, shown: PAGE, sel: {}, tab: "" }; // sel: {id: true} các sản phẩm đang tick; tab: lọc nhanh
@@ -408,9 +410,8 @@ function setCatalog(c) {
   c.products.forEach(function (p) { ids[p.id] = true; });
   Object.keys(state.sel).forEach(function (id) { if (!ids[id]) delete state.sel[id]; }); // bỏ tick sản phẩm đã mất
   renderImgProgress();
-  var first = !state.incomingShown && state.incoming;
-  renderStats(); renderCategoryOptions(); renderList(); renderIncoming(first);
-  if (first) state.incomingShown = true;
+  // Ảnh đã gom từ lần dán trước vẫn hiện lại sau khi tải trang, nhưng không tự cuộn tới (trang bắt đầu từ đầu)
+  renderStats(); renderCategoryOptions(); renderList(); renderIncoming(false);
 }
 function boot() {
   if (!getToken()) { logout(); return; }

@@ -6,13 +6,15 @@
 //                 GET /api/health                 kiểm tra nhanh
 //                 /api/admin/*                    xem admin.js
 //                 GET /img/<hash>                 ảnh tải lên từ trang quản trị (uploads.js)
+//                 GET / /danh-muc/… /san-pham/… /sitemap.xml /robots.txt — trang cho Google (seo.js)
 //   scheduled : job tổng hợp hằng ngày + job tìm ảnh mỗi giờ (cron trong wrangler.jsonc — đang tắt)
 
 import { handleAdmin } from "./admin.js";
-import { CATALOG_VERSION, assemble, catalogSize, emptyOverrides, rebuildCatalog, emptySources } from "./catalog.js";
+import { readCatalogText } from "./catalog.js";
 import { IMAGE_CRON } from "./config.js";
 import { runImageJob } from "./images.js";
 import { runJob } from "./job.js";
+import { handleSeo } from "./seo.js";
 import { serveImage } from "./uploads.js";
 import { KEYS, getJSON, json } from "./util.js";
 
@@ -32,20 +34,8 @@ async function getProducts(env, url) {
     const snapshot = await env.DATA.get(KEYS.history(date), "text");
     return snapshot ? rawJSON(snapshot) : json({ error: "Không có dữ liệu ngày này." }, 404);
   }
-  // Mỗi lượt xem trang gọi API này: gửi nguyên văn chuỗi đã lưu, không parse/stringify lại → CPU gần như không đổi dù nhiều sản phẩm.
-  const text = await env.DATA.get(KEYS.catalog, "text");
-  if (text && text.startsWith(`{"version":${CATALOG_VERSION},`)) return rawJSON(text);
-  let catalog = text ? JSON.parse(text) : null;
-  if (!catalog) {
-    // Chưa chạy job lần nào: ghép từ sản phẩm đã nhập (nếu có), không ghi KV.
-    const overrides = await getJSON(env.DATA, KEYS.overrides, emptyOverrides());
-    catalog = assemble({ sources: emptySources(), overrides, size: catalogSize(env) });
-  } else if (catalog.version !== CATALOG_VERSION) {
-    // Catalog ghép bằng code cũ (trước lần deploy này) → ghép lại từ dữ liệu đã lưu, ghi 1 lần.
-    const overrides = { ...emptyOverrides(), ...((await getJSON(env.DATA, KEYS.overrides, null)) || {}) };
-    catalog = await rebuildCatalog(env, overrides);
-  }
-  return json(catalog, 200, PUBLIC_HEADERS);
+  // Trang quản trị (và trang chủ khi không có dữ liệu nhúng sẵn) gọi API này: gửi nguyên văn chuỗi đã lưu.
+  return rawJSON(await readCatalogText(env));
 }
 
 export default {
@@ -73,6 +63,14 @@ export default {
         console.error("img error", url.pathname, err?.stack || err);
         return new Response("Lỗi máy chủ", { status: 500 });
       }
+    }
+    // Trang cho Google: /, /danh-muc/…, /san-pham/…, /sitemap.xml, /robots.txt (xem seo.js)
+    try {
+      const page = await handleSeo(request, env, url);
+      if (page) return request.method === "HEAD" ? new Response(null, page) : page;
+    } catch (err) {
+      console.error("page error", url.pathname, err?.stack || err);
+      if (url.pathname !== "/") return new Response("Lỗi máy chủ, thử lại sau.", { status: 500 });
     }
     return env.ASSETS.fetch(request);
   },

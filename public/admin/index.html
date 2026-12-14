@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:,">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>Quản trị — Radar Săn Deal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,6 +82,13 @@ label.f,span.f{display:block;font-size:.82rem;font-weight:600;color:var(--ink2);
 
 /* Nhập hàng loạt */
 .bulk-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:10px}
+.bulkimg{margin-top:8px;font-size:.84rem;line-height:1.5}
+.bulkthumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.bulkthumbs[hidden]{display:none}
+.bulkthumbs .lbl,.bulkthumbs .more{font-size:.8rem;color:var(--muted)}
+.bthumb{display:flex;flex-direction:column;align-items:center;gap:2px;width:64px;padding:0;border:0;background:none;cursor:pointer;font:inherit;font-size:.72rem;color:var(--muted)}
+.bthumb img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:var(--tint);border:1px solid var(--line)}
+.bthumb:hover img,.bthumb:focus-visible img{border-color:var(--accent)}
 .bulk-row > div{min-width:200px}
 .bulk-row .grow{flex:1}
 .result{margin-top:12px;background:var(--ok-soft);border-radius:10px;padding:12px 14px;font-size:.88rem}
@@ -251,8 +259,10 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:po
     <!-- Nhập hàng loạt -->
     <section class="card" id="bulk">
       <h2>Nhập hàng loạt</h2>
-      <p class="desc">Chọn file CSV tải về từ <b>Lấy link hàng loạt</b> của Shopee Affiliate, hoặc dán danh sách — mỗi dòng một sản phẩm: <code>Tên sản phẩm | giá | link</code>. Danh mục được <b>tự nhận theo tên sản phẩm</b> (hoặc theo cột danh mục trong file). Nhập lại cùng sản phẩm sẽ cập nhật, không bị trùng.</p>
-      <textarea id="bulkText" rows="6" aria-label="Danh sách sản phẩm" placeholder="Kem chống nắng Bioré 50ml | 119.000đ | https://s.shopee.vn/xxxx&#10;Áo thun Coolmate | 99000 | https://s.shopee.vn/yyyy&#10;Bộ đồ ngủ lụa | 169000 | https://vt.tiktok.com/zzzz/"></textarea>
+      <p class="desc">Chọn file CSV tải về từ <b>Lấy link hàng loạt</b> của Shopee Affiliate, hoặc dán danh sách — mỗi dòng một sản phẩm: <code>Tên sản phẩm | giá | link | link ảnh</code> (link ảnh không bắt buộc). Danh mục được <b>tự nhận theo tên sản phẩm</b> (hoặc theo cột danh mục trong file). Nhập lại cùng sản phẩm sẽ cập nhật, không bị trùng.</p>
+      <textarea id="bulkText" rows="6" aria-label="Danh sách sản phẩm" aria-describedby="bulkImgDrop" placeholder="Kem chống nắng Bioré 50ml | 119.000đ | https://s.shopee.vn/xxxx&#10;Áo thun Coolmate | 99000 | https://s.shopee.vn/yyyy | https://…/anh-ao.jpg&#10;Bộ đồ ngủ lụa | 169000 | https://vt.tiktok.com/zzzz/"></textarea>
+      <div class="imgdrop bulkimg" id="bulkImgDrop">🖼️ <b>Gắn ảnh cho từng dòng</b>: bấm vào dòng sản phẩm trong ô trên rồi <kbd>Ctrl</kbd> + <kbd>V</kbd> ảnh · kéo thả ảnh vào ô · <label class="pick">chọn ảnh từ máy<input type="file" id="bulkImgFile" accept="image/*" hidden></label> · hoặc dán link ảnh vào cuối dòng. Ảnh chụp màn hình cũng dán được (tự thu nhỏ rồi tải lên).<span class="imgstatus" id="bulkImgStatus" role="status"></span></div>
+      <div class="bulkthumbs" id="bulkThumbs" hidden></div>
       <div class="bulk-row">
         <div class="grow"><label class="f" for="bulkFile">Hoặc chọn file CSV</label><input type="file" id="bulkFile" accept=".csv,.tsv,.txt,text/csv,text/plain"></div>
         <div><label class="f" for="bulkCat">Danh mục</label><select id="bulkCat"></select></div>
@@ -504,7 +514,7 @@ $("bulkFile").addEventListener("change", function () {
   if (/\.xlsx?$/i.test(f.name)) { out.innerHTML = '<p class="msg err">Đây là file Excel — mở file và lưu lại dạng CSV (UTF-8) rồi chọn lại.</p>'; this.value = ""; return; }
   if (f.size > 512 * 1024) { out.innerHTML = '<p class="msg err">File quá lớn (tối đa 512KB, khoảng 500 sản phẩm mỗi lần).</p>'; this.value = ""; return; }
   var reader = new FileReader();
-  reader.onload = function () { $("bulkText").value = String(reader.result || ""); out.innerHTML = '<p class="msg">Đã đọc file ' + esc(f.name) + " — bấm “Nhập”.</p>"; };
+  reader.onload = function () { $("bulkText").value = String(reader.result || ""); renderBulkThumbs(); bulkImgStatus(""); out.innerHTML = '<p class="msg">Đã đọc file ' + esc(f.name) + " — bấm “Nhập”.</p>"; };
   reader.readAsText(f, "utf-8");
 });
 $("bulkBtn").addEventListener("click", function () {
@@ -529,11 +539,114 @@ $("bulkBtn").addEventListener("click", function () {
     out.innerHTML = '<div class="result' + (d.warning || d.skippedCount || c.fallback ? " warn" : "") + '">' + h + "</div>";
     var so = $("showOther");
     if (so) so.addEventListener("click", function (e) { e.preventDefault(); showCategory("Khác"); });
-    $("bulkText").value = ""; $("bulkFile").value = "";
+    $("bulkText").value = ""; $("bulkFile").value = ""; renderBulkThumbs(); bulkImgStatus("");
     loadStatus();
   }).catch(function (err) { out.innerHTML = '<p class="msg err">' + esc(err.message) + "</p>"; })
     .then(function () { busy(btn, false); });
 });
+
+/* ---------- Nhập hàng loạt: gắn ảnh cho từng dòng (Ctrl+V ảnh / kéo thả / chọn file / link ảnh cuối dòng) ---------- */
+// Giữ giống isImageUrl() trong src/importer.js — dòng có link dạng này thì link đó là ảnh, không phải link sản phẩm
+function isImgLink(u) { return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u) || /susercontent\.com|cf\.shopee\.vn\/file|img\.ltwebstatic|\/img\/[0-9a-f]{32}([?#]|$)/i.test(u); }
+function lineUrls(l) { return (l.match(/https?:\/\/[^\s|"'<>]+/gi) || []).map(function (u) { return u.replace(/[),.;]+$/, ""); }); }
+// File CSV (dòng đầu là tiêu đề cột) thì không chèn được ảnh vào từng dòng
+function bulkIsTable(text) {
+  var first = text.split("\n").filter(function (l) { return l.trim() && !/^\s*#/.test(l); })[0] || "";
+  return !/https?:\/\//i.test(first) && first.indexOf("|") === -1 && (first.match(/[,;\t]/g) || []).length >= 2;
+}
+var bulkImgBusy = 0;
+function bulkImgStatus(text, kind) { var st = $("bulkImgStatus"); st.textContent = text || ""; st.className = "imgstatus" + (kind ? " " + kind : ""); }
+function lineName(l) { return l.split(/\||\t|https?:\/\//)[0].trim().slice(0, 60); }
+/** Dòng đang đặt con trỏ trong ô danh sách (giữ nguyên cả khi đã bấm ra ngoài) — -1 nếu không gắn được */
+function bulkTarget() {
+  var ta = $("bulkText"), text = ta.value;
+  if (bulkIsTable(text)) { bulkImgStatus("Ô đang chứa file CSV — gắn ảnh từng dòng chỉ dùng cho dạng Tên | giá | link. Nhập file xong rồi gắn ảnh ở mục “Sản phẩm trên trang”.", "err"); return -1; }
+  var idx = text.slice(0, ta.selectionStart).split("\n").length - 1;
+  if (!(text.split("\n")[idx] || "").trim()) { bulkImgStatus("Gõ hoặc dán dòng sản phẩm trước (Tên | giá | link), bấm vào dòng đó rồi mới dán ảnh.", "err"); return -1; }
+  return idx;
+}
+/** Ghi link ảnh vào dòng idx: thay ảnh cũ nếu dòng đã có, chưa có thì thêm “ | link ảnh” vào cuối */
+function bulkSetLineImage(idx, url) {
+  var ta = $("bulkText"), lines = ta.value.split("\n");
+  if (idx >= lines.length) return null;
+  var line = lines[idx], old = lineUrls(line).filter(isImgLink)[0];
+  line = old ? line.replace(old, url) : line.replace(/[\s|]+$/, "") + " | " + url;
+  lines[idx] = line;
+  ta.value = lines.join("\n");
+  var end = lines.slice(0, idx + 1).join("\n").length;
+  ta.setSelectionRange(end, end);
+  renderBulkThumbs();
+  return line;
+}
+function bulkUse(idx, url) {
+  var line = bulkSetLineImage(idx, url);
+  if (line == null) { bulkImgStatus("Dòng " + (idx + 1) + " không còn nữa — bấm vào dòng cần gắn rồi dán lại ảnh.", "err"); return; }
+  var name = lineName(line);
+  bulkImgStatus("✓ Đã gắn ảnh vào dòng " + (idx + 1) + (name ? " — " + name : "") + ".", "ok");
+}
+function bulkImgFile(idx, file) {
+  bulkImgBusy++; busy($("bulkBtn"), true);
+  bulkImgStatus("Đang thu nhỏ & tải ảnh lên cho dòng " + (idx + 1) + "…");
+  shrinkImage(file).then(uploadImageBlob).then(function (url) { bulkUse(idx, url); })
+    .catch(function (err) { bulkImgStatus(err.message || "Không tải được ảnh.", "err"); })
+    .then(function () { if (!--bulkImgBusy) busy($("bulkBtn"), false); });
+}
+/** Ảnh trong nội dung dán / kéo thả → gắn vào dòng đang chọn. false = không có ảnh nào */
+function bulkTake(dt) {
+  var url = imageUrlFromTransfer(dt), file = url ? null : imageFileFromTransfer(dt);
+  if (!url && !file) return false;
+  var idx = bulkTarget();
+  if (idx < 0) return true;
+  if (url) bulkUse(idx, url); else bulkImgFile(idx, file);
+  return true;
+}
+function renderBulkThumbs() {
+  var ta = $("bulkText"), box = $("bulkThumbs"), out = [];
+  if (!bulkIsTable(ta.value)) ta.value.split("\n").forEach(function (l, i) {
+    var u = lineUrls(l).filter(isImgLink)[0];
+    if (u) out.push('<button type="button" class="bthumb" data-line="' + i + '" title="Dòng ' + (i + 1) + ": " + esc(lineName(l)) + ' — bấm để chọn dòng này">' +
+      '<img src="' + esc(imgSrc(u)) + '" alt="" referrerpolicy="no-referrer" loading="lazy"><span>Dòng ' + (i + 1) + "</span></button>");
+  });
+  box.hidden = !out.length;
+  box.innerHTML = out.length ? '<span class="lbl">Ảnh đã gắn (' + out.length + "):</span>" + out.slice(0, 60).join("") +
+    (out.length > 60 ? '<span class="more">+' + (out.length - 60) + " ảnh nữa</span>" : "") : "";
+}
+var bulkThumbTimer;
+$("bulkText").addEventListener("input", function () { clearTimeout(bulkThumbTimer); bulkThumbTimer = setTimeout(renderBulkThumbs, 250); });
+$("bulkThumbs").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-line]"); if (!b) return;
+  var ta = $("bulkText"), lines = ta.value.split("\n"), i = +b.getAttribute("data-line");
+  var start = lines.slice(0, i).join("\n").length + (i ? 1 : 0);
+  ta.focus(); ta.setSelectionRange(start, start + (lines[i] || "").length);
+});
+// Dán: chữ (danh sách, link…) vẫn dán như bình thường; chỉ ảnh (không kèm chữ) mới gắn vào dòng đang chọn
+$("bulkText").addEventListener("paste", function (e) {
+  var dt = e.clipboardData; if (!dt || (dt.getData("text/plain") || "").trim()) return;
+  if (bulkTake(dt)) e.preventDefault();
+});
+(function () {
+  var ta = $("bulkText"), drop = $("bulkImgDrop");
+  function hasFiles(dt) { return dt && Array.prototype.indexOf.call(dt.types || [], "Files") !== -1; }
+  ta.addEventListener("dragover", function (e) { if (hasFiles(e.dataTransfer)) { e.preventDefault(); drop.classList.add("over"); } });
+  ta.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  ta.addEventListener("drop", function (e) {
+    drop.classList.remove("over");
+    var dt = e.dataTransfer; if (!dt) return;
+    if (!hasFiles(dt) && (dt.getData("text/plain") || "").trim() && !dt.getData("text/html")) return; // kéo chữ thường → như bình thường
+    if (bulkTake(dt)) e.preventDefault();
+  });
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function (e) { if (!drop.contains(e.relatedTarget)) drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault(); drop.classList.remove("over");
+    if (!bulkTake(e.dataTransfer)) bulkImgStatus("Không thấy ảnh trong thứ vừa kéo vào.", "err");
+  });
+  $("bulkImgFile").addEventListener("change", function () {
+    var f = this.files && this.files[0]; this.value = "";
+    if (!f) return;
+    var idx = bulkTarget(); if (idx >= 0) bulkImgFile(idx, f);
+  });
+})();
 
 /* ---------- Lấy ảnh hàng loạt ---------- */
 /* ---------- Dán trang Shopee: Ctrl+A, Ctrl+C trên Shopee → Ctrl+V vào ô ---------- */

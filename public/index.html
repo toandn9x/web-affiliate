@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="data:,">
-<title>Radar Săn Deal — Sản phẩm bán chạy Shopee &amp; TikTok Shop</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Sản phẩm bán chạy nhất Shopee, TikTok Shop | Radar Săn Deal</title>
+<!--seo:head-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -219,7 +220,10 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,244,239,.97);border-
 .sheet-price .wasline{font-size:1rem}
 .newchip{flex:none;font-size:.72rem;font-weight:800;line-height:1.5;color:var(--up);background:var(--up-soft);
   border-radius:99px;padding:2px 9px;white-space:nowrap}
-.trendline{font-size:.8rem;font-weight:700;color:var(--up)}
+/* Dòng trạng thái (tăng bán / Mới thêm): thẻ nào cũng có, cao đúng 1 dòng, chữ dài cắt "…"
+   → thanh đỏ và giá của mọi thẻ trong một hàng luôn thẳng nhau */
+.trendline{font-size:.8rem;font-weight:700;color:var(--up);line-height:1.5;height:1.5em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- Danh mục + bộ lọc dính ---------- */
 .catalog{padding-top:48px;padding-bottom:8px}
@@ -300,6 +304,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,244,239,.97);border-
   font-size:.95rem;font-weight:600;line-height:1.4;color:var(--ink);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
 .name-btn:hover{color:var(--accent)}
+a.name-btn{text-decoration:none}
 .soldline{font-size:.82rem;color:var(--muted)}
 .soldline b{color:var(--ink2)}
 .price{margin-top:auto;padding-top:8px}
@@ -354,6 +359,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,244,239,.97);border-
 .sheet-body h3{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
 .sheet-meta{display:flex;flex-wrap:wrap;gap:8px}
 .sheet-meta span{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:.84rem;color:var(--ink2)}
+.sheet-more{align-self:flex-start;font-size:.9rem;font-weight:700;color:var(--accent);text-underline-offset:3px}
 .sheet-why{background:var(--tint);border-radius:12px;padding:16px;font-size:.95rem;color:var(--ink2)}
 .sheet-why b{color:var(--ink)}
 .sheet-price{font-size:1.9rem;font-weight:800;letter-spacing:-.025em;line-height:1.1}
@@ -387,6 +393,19 @@ footer{margin-top:64px;background:#fbf9f5;border-top:1px solid var(--line);color
 .foot-link{border:0;background:none;padding:5px 0;cursor:pointer;text-align:left;
   font-size:.94rem;color:var(--muted);line-height:1.45}
 .foot-link:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+a.foot-link{display:inline-block;text-decoration:none}
+/* Bảng xếp hạng dạng chữ (máy chủ dựng sẵn cho Google, đổi danh mục thì trang vẽ lại) */
+.rankbox{padding-top:8px;padding-bottom:44px}
+.rankbox h2{margin:0 0 12px;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.ranklist{margin:0;padding:0;list-style:none;counter-reset:r;display:grid;column-gap:36px;border-top:1px solid var(--line)}
+@media(min-width:900px){.ranklist{grid-template-rows:repeat(10,auto);grid-auto-flow:column}}
+.ranklist li{counter-increment:r;display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;column-gap:10px;align-items:baseline;
+  padding:9px 0;border-bottom:1px solid var(--line)}
+.ranklist li::before{content:counter(r);font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.ranklist a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;font-weight:600;font-size:.92rem;color:var(--ink)}
+.ranklist a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.ranklist .rmeta{font-size:.82rem;color:var(--muted);white-space:nowrap}
+@media(max-width:600px){.ranklist li{grid-template-columns:1.8em minmax(0,1fr);row-gap:1px}.ranklist .rmeta{grid-column:2}}
 .foot-col p{margin:0 0 9px;font-size:.94rem;line-height:1.55}
 .foot-col p a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
 .foot-col p a:hover{color:var(--accent)}
@@ -606,7 +625,7 @@ footer{margin-top:64px;background:#fbf9f5;border-top:1px solid var(--line);color
   <section class="wrap hero">
     <div>
       <p class="kicker" id="heroKicker">Sản phẩm bán chạy</p>
-      <h1>Người Việt đang mua gì <em>nhiều nhất</em> trên Shopee &amp; TikTok Shop?</h1>
+      <h1 id="heroTitle">Người Việt đang mua gì <em>nhiều nhất</em> trên Shopee &amp; TikTok Shop?</h1>
       <p class="lede" id="heroLede">Sản phẩm bán chạy nhất thuộc làm đẹp, thời trang và bách hóa — xếp theo số lượng đã bán thật, kèm giá ghi nhận.</p>
       <div class="hero-cta">
         <button class="btn-big solid" id="goCatalog" type="button">Xem danh sách</button>
@@ -655,23 +674,21 @@ footer{margin-top:64px;background:#fbf9f5;border-top:1px solid var(--line);color
     <p class="resultline" id="resultLine" role="status"></p>
     <div class="grid" id="grid" aria-label="Danh sách sản phẩm"></div>
     <nav class="pagination" id="pagination" aria-label="Phân trang sản phẩm"></nav>
-
-
   </section>
+
+  <div id="rankSlot"><!--seo:ranking--></div>
 
   <footer>
     <div class="wrap">
       <div class="foot-grid">
         <div class="foot-brand">
-          <a class="foot-logo" href="#" aria-label="Radar Săn Deal">Radar Săn Deal<i>.</i></a>
+          <a class="foot-logo" href="/" aria-label="Radar Săn Deal">Radar Săn Deal<i>.</i></a>
           <p>Sản phẩm bán chạy trên Shopee và TikTok Shop.</p>
         </div>
         <nav class="foot-col" aria-label="Khám phá">
           <h3>Khám phá</h3>
           <ul>
-            <li><button type="button" class="foot-link" data-foot-cat="Làm đẹp">Làm đẹp</button></li>
-            <li><button type="button" class="foot-link" data-foot-cat="Thời trang">Thời trang</button></li>
-            <li><button type="button" class="foot-link" data-foot-cat="Bách hóa/FMCG">Bách hóa/FMCG</button></li>
+            <!--seo:footcats-->
             <li><button type="button" class="foot-link" id="footRail">Đang được mua nhiều</button></li>
           </ul>
         </nav>
@@ -812,9 +829,10 @@ footer{margin-top:64px;background:#fbf9f5;border-top:1px solid var(--line);color
 })();
 </script>
 
+<!--seo:data-->
 <script>
 /* ============================================================
-   DỮ LIỆU — trang tải danh sách sản phẩm từ Worker (/api/products):
+   DỮ LIỆU — máy chủ nhúng sẵn danh sách vào trang (#catalogData, xem src/seo.js); không có thì tải /api/products:
    sản phẩm chủ trang nhập ở /admin/ (+ Shopee Affiliate API khi có key).
    ============================================================ */
 // Tải lại trang luôn bắt đầu từ đầu trang. Mặc định trình duyệt cuộn về chỗ cũ, mà danh sách sản phẩm
@@ -896,7 +914,8 @@ function ctaHTML(p,short){
 /* ---------- Hero nổi bật ---------- */
 function renderFeatured(){
   var sorted=bySold().filter(hasImg);
-  var p=sorted.filter(function(x){return x.cat==="Làm đẹp"})[0]||sorted[0];
+  var want=state.cat!=="Tất cả"?state.cat:"Làm đẹp";
+  var p=sorted.filter(function(x){return x.cat===want})[0]||sorted[0];
   var tag;
   if(p)tag="Bán chạy nhất nhóm "+p.cat;
   else{p=bySold()[0];tag="Bán chạy nhất danh sách"} // chưa sản phẩm nào có ảnh → vẫn giới thiệu sản phẩm số 1
@@ -1073,9 +1092,9 @@ function cardHTML(p,ranks){
     '</button>'+
     '<div class="card-body">'+
       '<div class="brand">'+esc(p.brand||"")+' · '+esc(p.cat)+'</div>'+
-      '<button type="button" class="name-btn" data-quick="'+esc(p.id)+'">'+esc(p.name)+'</button>'+
+      '<a class="name-btn" href="'+esc(p.path||"#")+'" data-quick="'+esc(p.id)+'">'+esc(p.name)+'</a>'+
       '<div class="soldline">'+esc(META.soldLabel)+': <b class="num">'+vnd(p.sold)+'</b></div>'+
-      (p.gain>0?'<div class="trendline num">▲ '+esc(gainText(p))+'</div>':p.isNew?'<div class="trendline">Mới thêm</div>':'')+
+      (p.gain>0?'<div class="trendline num" title="'+esc(gainText(p))+'">▲ '+esc(gainText(p))+'</div>':'<div class="trendline">'+(p.isNew?'Mới thêm':'')+'</div>')+
       barHTML(p)+
       '<div class="price"><span class="amount num">'+priceText(p)+'</span>'+wasHTML(p)+
       '<span class="src">'+esc(META.priceLabel)+', có thể thay đổi</span></div>'+
@@ -1184,7 +1203,11 @@ function observeReveals(){
 function bindQuick(root){
   Array.prototype.forEach.call(root.querySelectorAll("[data-quick]"),function(el){
     if(el.__q)return;el.__q=1;
-    el.addEventListener("click",function(){openQuick(el.getAttribute("data-quick"))});
+    el.addEventListener("click",function(e){
+      // Liên kết tới trang sản phẩm: Ctrl/⌘/Shift + bấm vẫn mở trang riêng; bấm thường thì xem nhanh tại chỗ
+      if(el.tagName==="A"&&(e.metaKey||e.ctrlKey||e.shiftKey))return;
+      e.preventDefault();openQuick(el.getAttribute("data-quick"));
+    });
   });
 }
 function render(){
@@ -1222,6 +1245,7 @@ function render(){
   if(clear)clear.addEventListener("click",resetFilters);
   bindDeals(document);
   observeReveals();
+  syncPage();
 }
 /* Gắn thông tin sản phẩm cho các liên kết deal (thẻ / nút "Xem deal") vừa dựng */
 function bindDeals(root){
@@ -1262,6 +1286,7 @@ function openQuick(id){
         '<div class="sheet-why">'+why+'</div>'+
         '<div class="sheet-price num">'+priceText(p)+wasHTML(p)+'<small>'+esc(META.priceLabel)+' — giá trên sàn có thể đã thay đổi theo voucher và phân loại.</small></div>'+
         ctaHTML(p)+
+        (p.path?'<a class="sheet-more" href="'+esc(p.path)+'">Xem trang chi tiết sản phẩm →</a>':'')+
       '</div>'+
     '</div>';
   $("overlay").classList.add("open");
@@ -1495,14 +1520,47 @@ $("goRail").addEventListener("click",function(){
 /* Khoảng thời gian của số liệu (vd. " tháng 10/2026"); dữ liệu thật thì để trống — trang chủ không hiện ngày cập nhật */
 function period(){return META.periodText?" "+META.periodText:""}
 function lowerFirst(s){s=String(s||"");return s.charAt(0).toLowerCase()+s.slice(1)}
+// "Điện tử & Phụ kiện" → "điện tử & phụ kiện", giữ nguyên chữ viết tắt như FMCG
+function catLower(c){return String(c).replace(/[^\s\/]+/g,function(w){return w.length>1&&w===w.toUpperCase()?w:w.toLowerCase()})}
+function catItems(c){return bySold().filter(function(p){return c==="Tất cả"||p.cat===c})}
+
+/* ---------- Mỗi danh mục một địa chỉ riêng (/danh-muc/…) — đổi danh mục thì đổi địa chỉ, tiêu đề, H1, bảng xếp hạng ---------- */
+var HOME_H1='Người Việt đang mua gì <em>nhiều nhất</em> trên Shopee &amp; TikTok Shop?';
+var HOME_TITLE="Sản phẩm bán chạy nhất Shopee, TikTok Shop | Radar Săn Deal";
+// Giống rankingHTML() trong src/seo.js (máy chủ dựng sẵn) — giữ hai bên trùng khớp
+function rankingHTML(list,cat){
+  if(!list.length)return "";
+  var top=list.slice(0,20);
+  var title="Bảng xếp hạng"+(cat&&cat!=="Tất cả"?" "+cat:"")+": top "+top.length+" bán chạy nhất";
+  return '<section class="wrap rankbox" aria-labelledby="rankTitle"><h2 id="rankTitle">'+esc(title)+'</h2><ol class="ranklist">'+
+    top.map(function(p){
+      return '<li><a href="'+esc(p.path||"#")+'">'+esc(p.name)+'</a><span class="rmeta num">'+(p.price>0?"₫"+vnd(p.price)+" · ":"")+"Đã bán "+vnd(p.sold)+"</span></li>";
+    }).join("")+"</ol></section>";
+}
+var shownCat=null;
+function syncPage(){
+  if(shownCat===state.cat)return;
+  var first=shownCat===null;shownCat=state.cat;
+  var c=state.cat,all=c==="Tất cả",list=catItems(c);
+  var html=rankingHTML(list,c);
+  if($("rankSlot").innerHTML!==html)$("rankSlot").innerHTML=html;
+  if(first)return; // lần vẽ đầu: tiêu đề, H1, địa chỉ đã đúng từ máy chủ
+  $("heroTitle").innerHTML=all?HOME_H1:'Sản phẩm <em>'+esc(c)+'</em> bán chạy nhất trên Shopee &amp; TikTok Shop';
+  document.title=all?HOME_TITLE:c+": "+list.length+" sản phẩm bán chạy nhất Shopee, TikTok Shop | Radar Săn Deal";
+  var path=all?"/":(META.catPaths||{})[c];
+  if(!path)return;
+  if(history.replaceState&&location.pathname!==path)history.replaceState(null,"",path+location.search+location.hash);
+  var can=document.querySelector('link[rel="canonical"]');if(can)can.href=new URL(path,can.href).href;
+}
 function renderMetaText(){
   // "Điện tử & Phụ kiện" → "điện tử & phụ kiện", giữ nguyên chữ viết tắt như FMCG
-  var cats=CATS.slice(1).map(function(c){
-    return String(c).replace(/[^\s\/]+/g,function(w){return w.length>1&&w===w.toUpperCase()?w:w.toLowerCase()});
-  });
+  var cats=CATS.slice(1).filter(function(c){return c!=="Khác"}).map(catLower); // giống src/seo.js: không liệt kê nhóm Khác
   var catText=cats.length>1?cats.slice(0,-1).join(", ")+" và "+cats[cats.length-1]:(cats[0]||"nhiều nhóm hàng");
   $("heroKicker").textContent=META.kicker;
-  $("heroLede").textContent=products.length+" sản phẩm bán chạy nhất thuộc "+catText+" — xếp theo số lượng đã bán"+period()+", kèm "+lowerFirst(META.priceLabel)+".";
+  // Giống lời dẫn máy chủ dựng sẵn (src/seo.js) để không bị nháy chữ khi trang chạy
+  $("heroLede").textContent=state.cat!=="Tất cả"
+    ?catItems(state.cat).length+" sản phẩm "+catLower(state.cat)+" bán chạy nhất trên Shopee và TikTok Shop — xếp theo số lượng đã bán"+period()+", kèm "+lowerFirst(META.priceLabel)+"."
+    :products.length+" sản phẩm bán chạy nhất thuộc "+catText+" — xếp theo số lượng đã bán"+period()+", kèm "+lowerFirst(META.priceLabel)+".";
   ["footSource"].forEach(function(id){
     var a=$(id);a.textContent=META.sourceName;
     if(META.sourceUrl)a.href=META.sourceUrl;else a.removeAttribute("href");
@@ -1529,9 +1587,15 @@ function applyCatalog(data){
 function fetchJSON(u){
   return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
 }
+function inlineJSON(id){var el=$(id);if(!el)return null;try{return JSON.parse(el.textContent)}catch(e){return null}}
 function loadCatalog(){
+  // Trang do máy chủ dựng: danh mục đang xem + danh sách đã nhúng sẵn → vẽ ngay, khỏi tải lần hai
+  var page=inlineJSON("pageData");
+  if(page&&page.cat)state.cat=page.cat;
+  var data=inlineJSON("catalogData");
+  if(data){applyCatalog(data);return Promise.resolve()}
   $("resultLine").textContent="Đang tải danh sách sản phẩm…";
-  return fetchJSON("api/products").then(applyCatalog).catch(function(){
+  return fetchJSON("/api/products").then(applyCatalog).catch(function(){
     applyCatalog([]);
     $("resultLine").textContent="Không tải được danh sách sản phẩm — hãy tải lại trang sau ít phút.";
   });
@@ -1539,7 +1603,9 @@ function loadCatalog(){
 
 /* ---------- Footer ---------- */
 Array.prototype.forEach.call(document.querySelectorAll("[data-foot-cat]"),function(b){
-  b.addEventListener("click",function(){
+  b.addEventListener("click",function(e){
+    if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+    e.preventDefault();
     state.cat=b.getAttribute("data-foot-cat");
     state.platform="";state.under200=false;state.drop=false;state.page=1;
     setQ("");

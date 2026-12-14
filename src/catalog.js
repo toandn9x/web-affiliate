@@ -2,6 +2,7 @@
 
 import { FALLBACK_CATEGORY } from "./categories.js";
 import { CATEGORY_ORDER } from "./config.js";
+import { categoryPaths, productPath } from "./slug.js";
 import { buildSections } from "./trends.js";
 import { KEYS, getJSON, intEnv, putJSON, validUrl } from "./util.js";
 
@@ -12,7 +13,8 @@ const STALE_AFTER_MS = 36 * 3600 * 1000;
 // 3 = thêm mục trang chủ (tăng nhanh / vừa giảm giá / mới thêm) tính từ các lần nhập file.
 // 4 = nhãn nguồn "Shopee Affiliate" → "Shopee Shop", link sang shopee.vn.
 // 5 = bỏ dữ liệu mẫu Metric: chỉ còn sản phẩm nhập tay + sản phẩm từ Shopee API.
-export const CATALOG_VERSION = 5;
+// 6 = SEO: mỗi sản phẩm có `path` (/san-pham/…), meta.catPaths (/danh-muc/…).
+export const CATALOG_VERSION = 6;
 
 export function emptyOverrides() {
   // links: {id: url}  cats: {id: danh mục sửa tay}  images: {id: link ảnh gắn tay}
@@ -103,6 +105,7 @@ function toPublic(p, ov, cache, apiImages) {
     imgSource: p.imgSource || "",
   };
   if (p.source === "manual") out.manual = true;
+  out.path = productPath(out);
   return out;
 }
 
@@ -141,6 +144,7 @@ export function assemble({ sources, overrides, linkCache = {}, imageCache = null
       ? metaFor({ source: "manual", items: manual }, now)
       : metaFor(sources, now);
   meta.categories = categoriesOf(products);
+  meta.catPaths = categoryPaths(meta.categories);
   meta.linked = products.filter((p) => p.affiliateUrl).length;
   // Mục trang chủ từ lịch sử giá/đã bán của sản phẩm nhập tay; "top" = bán chạy nhất như trước
   const sections = buildSections(manual, new Map(products.map((p) => [p.id, p])));
@@ -159,4 +163,19 @@ export async function rebuildCatalog(env, overrides) {
   const catalog = assemble({ sources: sources || emptySources(), overrides, linkCache, imageCache, size: catalogSize(env) });
   await putJSON(kv, KEYS.catalog, catalog);
   return catalog;
+}
+
+/**
+ * Chuỗi JSON catalog hiện tại cho trang công khai. Đúng phiên bản → trả nguyên văn (không parse lại, CPU gần như 0).
+ * Chưa có (chưa chạy lần nào) → ghép từ sản phẩm đã nhập, không ghi KV. Phiên bản cũ → ghép lại và ghi 1 lần.
+ */
+export async function readCatalogText(env) {
+  const text = await env.DATA.get(KEYS.catalog, "text");
+  if (text && text.startsWith(`{"version":${CATALOG_VERSION},`)) return text;
+  if (!text) {
+    const overrides = await getJSON(env.DATA, KEYS.overrides, emptyOverrides());
+    return JSON.stringify(assemble({ sources: emptySources(), overrides, size: catalogSize(env) }));
+  }
+  const overrides = { ...emptyOverrides(), ...((await getJSON(env.DATA, KEYS.overrides, null)) || {}) };
+  return JSON.stringify(await rebuildCatalog(env, overrides));
 }

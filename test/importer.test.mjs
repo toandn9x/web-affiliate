@@ -106,6 +106,23 @@ describe("parseImport", () => {
     assert.deepEqual(r.skipped.map((s) => s.reason), ["không có link", "thiếu tên sản phẩm"]);
   });
 
+  test("dán tự do có link ảnh cuối dòng (ảnh Shopee, ảnh .jpg, ảnh tải lên /img/…)", () => {
+    const up = "https://sale.example.workers.dev/img/" + "ab12".repeat(8);
+    const text = [
+      "Kem A | 100000 | https://s.shopee.vn/a | https://down-vn.img.susercontent.com/file/vn-11134207-abc",
+      "Kem B | 120000 | https://s.shopee.vn/b | https://cdn.example.com/anh-b.jpg",
+      "Kem C | 130000 | https://s.shopee.vn/c | " + up,
+      up + " | Kem D | 140000 | https://s.shopee.vn/d",
+    ].join("\n");
+    const r = parseImport(text, { defaultCat: "Làm đẹp" });
+    assert.deepEqual(r.items.map((p) => [p.name, p.price, p.affiliateUrl, p.imageUrl]), [
+      ["Kem A", 100000, "https://s.shopee.vn/a", "https://down-vn.img.susercontent.com/file/vn-11134207-abc"],
+      ["Kem B", 120000, "https://s.shopee.vn/b", "https://cdn.example.com/anh-b.jpg"],
+      ["Kem C", 130000, "https://s.shopee.vn/c", up],
+      ["Kem D", 140000, "https://s.shopee.vn/d", up],
+    ]);
+  });
+
   test("link affiliate dạng dài của Shopee được nhận là link affiliate", () => {
     assert.equal(linkKind("https://shopee.vn/product/1/2?utm_medium=affiliates&utm_source=an_123"), "shopee-aff");
   });

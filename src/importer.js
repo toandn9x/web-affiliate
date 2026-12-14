@@ -100,8 +100,9 @@ function mapHeader(cells) {
   return idx;
 }
 
+// Giữ giống isImgLink() trong public/admin/index.html. /img/<sha256> = ảnh tải lên từ trang quản trị (uploads.js).
 function isImageUrl(u) {
-  return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u) || /susercontent\.com|cf\.shopee\.vn\/file|img\.ltwebstatic/i.test(u);
+  return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u) || /susercontent\.com|cf\.shopee\.vn\/file|img\.ltwebstatic|\/img\/[0-9a-f]{32}([?#]|$)/i.test(u);
 }
 
 export function shopeeIds(url) {

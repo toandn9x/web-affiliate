@@ -8,7 +8,13 @@
 
   // Trang tĩnh: public/index.html, ảnh, dữ liệu mẫu. Request không khớp file tĩnh nào
   // (vd. /api/*) sẽ chạy vào Worker.
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // run_worker_first: các địa chỉ này do Worker dựng (seo.js) thay vì trả thẳng file tĩnh — "/" để chèn sẵn
+  // nội dung + thẻ SEO vào trang chủ. File tĩnh khác (admin, favicon…) vẫn trả thẳng, không tốn lượt Worker.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/danh-muc/*", "/san-pham/*", "/sitemap.xml", "/robots.txt"]
+  },
 
   // Job tổng hợp: 23:00 UTC = 06:00 sáng giờ Việt Nam, mỗi ngày.
   // Lịch chạy tự động đang TẮT (12/12/2026): chưa có Shopee Open API nên 2 job không làm được gì.
@@ -30,7 +36,9 @@
     "MAX_SHORTLINKS_PER_RUN": "10",
     "MAX_IMAGES_PER_RUN": "40",
     // Sub ID gắn vào link tự sinh để theo dõi trên trang báo cáo Shopee Affiliate (chữ/số, cách nhau dấu phẩy).
-    "SHOPEE_SUB_ID": "radarsandeal"
+    "SHOPEE_SUB_ID": "radarsandeal",
+    // Google Search Console (thẻ HTML) — mã công khai, hiện trong <head> trang chủ
+    "GOOGLE_SITE_VERIFICATION": "tzhIpWTqSSKShRoiI2p7IhFgGQrae7ZXvhAsJMUsCAw"
     // Tùy chọn: "SHOPEE_QUERIES": "[{\"cat\":\"Làm đẹp\",\"keyword\":\"son môi\"}]"
   },
   // Bí mật — đặt bằng: npx wrangler secret put <TÊN>   (chạy local: file .dev.vars)

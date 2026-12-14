@@ -9,7 +9,7 @@ Trang affiliate giới thiệu sản phẩm bán chạy Shopee / TikTok Shop, ch
 
 1. **Lấy link:** vào affiliate.shopee.vn → *Product Offer*, tick sản phẩm → *Lấy link hàng loạt*, rồi tải file CSV về.
 2. **Nhập file:** mở `/admin/` → **Nhập hàng loạt** → chọn file CSV (không cần sửa file).
-   - Cách khác là dán danh sách, mỗi dòng một sản phẩm: `Tên | Giá | Link`.
+   - Cách khác là dán danh sách, mỗi dòng một sản phẩm: `Tên | Giá | Link | Link ảnh` (link ảnh không bắt buộc; bấm vào dòng rồi `Ctrl+V` ảnh cũng được).
    - Nhập lại sản phẩm đã có thì được cập nhật, không tạo bản trùng.
    - Danh mục tự nhận theo tên sản phẩm. Sản phẩm không nhận ra thì vào **Khác**, sửa tay được.
 3. **Gắn ảnh** (file CSV của Shopee không có ảnh):
@@ -19,6 +19,18 @@ Trang affiliate giới thiệu sản phẩm bán chạy Shopee / TikTok Shop, ch
 5. **Sửa / xóa:** ở khung *Sản phẩm trên trang*, tick nhiều sản phẩm rồi bấm **Xóa**.
 
 Nên nhập file **mỗi ngày**. Trang chủ so sánh các lần nhập để tự tạo các mục **Tăng nhanh**, **Vừa giảm giá** và **Mới thêm**. Cần ít nhất 2 ngày nhập thì mới có mục Tăng nhanh và Vừa giảm giá.
+
+## Google (SEO)
+
+Trang đã có sẵn: tiêu đề và mô tả riêng cho từng trang, mỗi danh mục một trang (`/danh-muc/lam-dep`), mỗi sản phẩm một trang (`/san-pham/<tên>.<mã>`), bảng xếp hạng dạng chữ, `/sitemap.xml`, `/robots.txt`, và dữ liệu cấu trúc cho Google. Trang quản trị bị chặn khỏi Google.
+
+Việc cần làm một lần để Google biết tới trang:
+
+1. Vào [Google Search Console](https://search.google.com/search-console) → **Thêm thuộc tính** → chọn **Tiền tố URL** → nhập `https://sale.toandn62.workers.dev/`.
+2. Chọn cách xác minh **Thẻ HTML**, chép phần `content="…"` rồi thêm vào `vars` trong `wrangler.jsonc`: `"GOOGLE_SITE_VERIFICATION": "…"`. Deploy, rồi bấm **Xác minh**.
+3. Vào mục **Sơ đồ trang web (Sitemaps)** → nhập `sitemap.xml` → **Gửi**.
+
+Khi có tên miền riêng, thêm `"SITE_URL": "https://ten-mien-cua-ban"` vào `vars` để link chuẩn (canonical) và sitemap dùng tên miền đó.
 
 ## Deploy
 
@@ -59,9 +71,10 @@ Mã quản trị khi chạy trên máy nằm trong `.dev.vars` (`ADMIN_TOKEN=`).
 ## Cấu trúc
 
 ```
-public/index.html        trang công khai
+public/index.html        trang công khai (máy chủ chèn sẵn nội dung vào trước khi gửi, xem src/seo.js)
 public/admin/index.html  trang quản trị
 src/index.js             router: trang tĩnh, /api/products, /img/<hash>, cron
+src/seo.js, slug.js      trang cho Google: /, /danh-muc/…, /san-pham/…, sitemap.xml, robots.txt
 src/admin.js             API quản trị (/api/admin/*, cần "Authorization: Bearer <ADMIN_TOKEN>")
 src/importer.js          đọc CSV / danh sách dán
 src/categories.js        tự phân loại danh mục theo từ khóa trong tên
